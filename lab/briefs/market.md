@@ -1,0 +1,1 @@
+Create lab/models/market.mjs and lab/tests/market.test.mjs. Export derive({price,shift}) illustrative rupees 0..50 and demand shift 0..20. Qd=100+shift-2P Qs=10+P. Return {demand,supply,excessDemand,eqPrice,eqQuantity}. Test equilibrium (30,40), shift 15 gives (35,45), price changes leave equilibrium fixed.

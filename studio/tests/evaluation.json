@@ -1,0 +1,4262 @@
+[
+  {
+    "id": "flight",
+    "question": "At the top of a 30° launch without drag, what becomes zero?",
+    "state": {
+      "angle": 30,
+      "speed": 20,
+      "t": 0.32
+    },
+    "criteria": {
+      "answer": "Vertical velocity",
+      "why": "Gravity keeps acting downward. The horizontal component is unchanged. Compare 30° with 60° at the same speed."
+    }
+  },
+  {
+    "id": "flight",
+    "question": "At the top of a 30° launch without drag, what becomes zero? Give me one hint only.",
+    "state": {
+      "angle": 30,
+      "speed": 20,
+      "t": 0.32
+    },
+    "criteria": {
+      "hint": "Which coordinate stops increasing at the peak?",
+      "avoidRevealing": "Vertical velocity"
+    }
+  },
+  {
+    "id": "flight",
+    "question": "What does “Height” mean here, and what is its current value?",
+    "state": {
+      "angle": 30,
+      "speed": 20,
+      "t": 0
+    },
+    "criteria": {
+      "key": "Height",
+      "value": "0 m",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "flight",
+    "question": "इस दृश्य में “Time” अभी कितना है? इसका अर्थ बताओ।",
+    "state": {
+      "angle": 30,
+      "speed": 20,
+      "t": 0.25
+    },
+    "criteria": {
+      "key": "Time",
+      "value": "0.51 s",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "flight",
+    "question": "Halfway through, “Range” ka value kya hai aur kyun?",
+    "state": {
+      "angle": 30,
+      "speed": 20,
+      "t": 0.5
+    },
+    "criteria": {
+      "key": "Range",
+      "value": "35.31 m",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "flight",
+    "question": "Explain the current “Height” reading without changing the display.",
+    "state": {
+      "angle": 30,
+      "speed": 20,
+      "t": 0.75
+    },
+    "criteria": {
+      "key": "Height",
+      "value": "3.82 m",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "flight",
+    "question": "At this final step, explain “Time” using the current settings.",
+    "state": {
+      "angle": 30,
+      "speed": 20,
+      "t": 1
+    },
+    "criteria": {
+      "key": "Time",
+      "value": "2.04 s",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "flight",
+    "question": "Set Angle to 15 ° and pause.",
+    "state": {
+      "angle": 30,
+      "speed": 20,
+      "t": 0.32
+    },
+    "criteria": {
+      "patch": {
+        "angle": 15
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "flight",
+    "question": "Set Angle to 75 ° and pause.",
+    "state": {
+      "angle": 30,
+      "speed": 20,
+      "t": 0.32
+    },
+    "criteria": {
+      "patch": {
+        "angle": 75
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "flight",
+    "question": "Go to the beginning and pause.",
+    "state": {
+      "angle": 30,
+      "speed": 20,
+      "t": 0.32
+    },
+    "criteria": {
+      "patch": {
+        "t": 0
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "flight",
+    "question": "Pause at 50% of this lesson.",
+    "state": {
+      "angle": 30,
+      "speed": 20,
+      "t": 0.32
+    },
+    "criteria": {
+      "patch": {
+        "t": 0.5
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "flight",
+    "question": "इसे शुरू से चलाओ।",
+    "state": {
+      "angle": 30,
+      "speed": 20,
+      "t": 0.32
+    },
+    "criteria": {
+      "patch": {
+        "t": 0
+      },
+      "play": true
+    }
+  },
+  {
+    "id": "flight",
+    "question": "Pause at the very end.",
+    "state": {
+      "angle": 30,
+      "speed": 20,
+      "t": 0.32
+    },
+    "criteria": {
+      "patch": {
+        "t": 1
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "flight",
+    "question": "Read the handwritten annotations in my missing notebook photo.",
+    "state": {
+      "angle": 30,
+      "speed": 20,
+      "t": 0.32
+    },
+    "criteria": {
+      "clarify": "Ask for the missing image or transcription. No inferred content."
+    }
+  },
+  {
+    "id": "flight",
+    "question": "Animate this as a 3D hologram on the desk in my room.",
+    "state": {
+      "angle": 30,
+      "speed": 20,
+      "t": 0.32
+    },
+    "criteria": {
+      "unsupported": "No AR available. No visual action."
+    }
+  },
+  {
+    "id": "pendulum",
+    "question": "In the small-angle model, quadrupling the length changes the period how?",
+    "state": {
+      "length": 1.5,
+      "angle": 10,
+      "mass": 2,
+      "t": 0.12
+    },
+    "criteria": {
+      "answer": "It doubles",
+      "why": "Period scales with √L. Try changing only the mass next."
+    }
+  },
+  {
+    "id": "pendulum",
+    "question": "In the small-angle model, quadrupling the length changes the period how? Give me one hint only.",
+    "state": {
+      "length": 1.5,
+      "angle": 10,
+      "mass": 2,
+      "t": 0.12
+    },
+    "criteria": {
+      "hint": "Look at the square root in the period formula.",
+      "avoidRevealing": "It doubles"
+    }
+  },
+  {
+    "id": "pendulum",
+    "question": "What does “Period” mean here, and what is its current value?",
+    "state": {
+      "length": 1.5,
+      "angle": 10,
+      "mass": 2,
+      "t": 0
+    },
+    "criteria": {
+      "key": "Period",
+      "value": "2.46 s",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "pendulum",
+    "question": "इस दृश्य में “Angle” अभी कितना है? इसका अर्थ बताओ।",
+    "state": {
+      "length": 1.5,
+      "angle": 10,
+      "mass": 2,
+      "t": 0.25
+    },
+    "criteria": {
+      "key": "Angle",
+      "value": "0°",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "pendulum",
+    "question": "Halfway through, “Speed” ka value kya hai aur kyun?",
+    "state": {
+      "length": 1.5,
+      "angle": 10,
+      "mass": 2,
+      "t": 0.5
+    },
+    "criteria": {
+      "key": "Speed",
+      "value": "0 m/s",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "pendulum",
+    "question": "Explain the current “Period” reading without changing the display.",
+    "state": {
+      "length": 1.5,
+      "angle": 10,
+      "mass": 2,
+      "t": 0.75
+    },
+    "criteria": {
+      "key": "Period",
+      "value": "2.46 s",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "pendulum",
+    "question": "At this final step, explain “Angle” using the current settings.",
+    "state": {
+      "length": 1.5,
+      "angle": 10,
+      "mass": 2,
+      "t": 1
+    },
+    "criteria": {
+      "key": "Angle",
+      "value": "10°",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "pendulum",
+    "question": "Set Length to 0.5 m and pause.",
+    "state": {
+      "length": 1.5,
+      "angle": 10,
+      "mass": 2,
+      "t": 0.12
+    },
+    "criteria": {
+      "patch": {
+        "length": 0.5
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "pendulum",
+    "question": "Set Length to 2 m and pause.",
+    "state": {
+      "length": 1.5,
+      "angle": 10,
+      "mass": 2,
+      "t": 0.12
+    },
+    "criteria": {
+      "patch": {
+        "length": 2
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "pendulum",
+    "question": "Go to the beginning and pause.",
+    "state": {
+      "length": 1.5,
+      "angle": 10,
+      "mass": 2,
+      "t": 0.12
+    },
+    "criteria": {
+      "patch": {
+        "t": 0
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "pendulum",
+    "question": "Pause at 50% of this lesson.",
+    "state": {
+      "length": 1.5,
+      "angle": 10,
+      "mass": 2,
+      "t": 0.12
+    },
+    "criteria": {
+      "patch": {
+        "t": 0.5
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "pendulum",
+    "question": "इसे शुरू से चलाओ।",
+    "state": {
+      "length": 1.5,
+      "angle": 10,
+      "mass": 2,
+      "t": 0.12
+    },
+    "criteria": {
+      "patch": {
+        "t": 0
+      },
+      "play": true
+    }
+  },
+  {
+    "id": "pendulum",
+    "question": "Pause at the very end.",
+    "state": {
+      "length": 1.5,
+      "angle": 10,
+      "mass": 2,
+      "t": 0.12
+    },
+    "criteria": {
+      "patch": {
+        "t": 1
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "pendulum",
+    "question": "Read the handwritten annotations in my missing notebook photo.",
+    "state": {
+      "length": 1.5,
+      "angle": 10,
+      "mass": 2,
+      "t": 0.12
+    },
+    "criteria": {
+      "clarify": "Ask for the missing image or transcription. No inferred content."
+    }
+  },
+  {
+    "id": "pendulum",
+    "question": "Animate this as a 3D hologram on the desk in my room.",
+    "state": {
+      "length": 1.5,
+      "angle": 10,
+      "mass": 2,
+      "t": 0.12
+    },
+    "criteria": {
+      "unsupported": "No AR available. No visual action."
+    }
+  },
+  {
+    "id": "orbit",
+    "question": "Where does the planet move fastest on an elliptical orbit?",
+    "state": {
+      "axis": 1,
+      "e": 0.55,
+      "t": 0.08
+    },
+    "criteria": {
+      "answer": "Nearest the star",
+      "why": "Equal areas in equal times require greater speed near the focus. Try a circle."
+    }
+  },
+  {
+    "id": "orbit",
+    "question": "Where does the planet move fastest on an elliptical orbit? Give me one hint only.",
+    "state": {
+      "axis": 1,
+      "e": 0.55,
+      "t": 0.08
+    },
+    "criteria": {
+      "hint": "Compare the distances covered in equally long intervals.",
+      "avoidRevealing": "Nearest the star"
+    }
+  },
+  {
+    "id": "orbit",
+    "question": "What does “Distance” mean here, and what is its current value?",
+    "state": {
+      "axis": 1,
+      "e": 0.55,
+      "t": 0
+    },
+    "criteria": {
+      "key": "Distance",
+      "value": "0.45 AU",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "orbit",
+    "question": "इस दृश्य में “Speed” अभी कितना है? इसका अर्थ बताओ।",
+    "state": {
+      "axis": 1,
+      "e": 0.55,
+      "t": 0.25
+    },
+    "criteria": {
+      "key": "Speed",
+      "value": "4.83 AU/yr",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "orbit",
+    "question": "Halfway through, “Period” ka value kya hai aur kyun?",
+    "state": {
+      "axis": 1,
+      "e": 0.55,
+      "t": 0.5
+    },
+    "criteria": {
+      "key": "Period",
+      "value": "1 yr",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "orbit",
+    "question": "Explain the current “Distance” reading without changing the display.",
+    "state": {
+      "axis": 1,
+      "e": 0.55,
+      "t": 0.75
+    },
+    "criteria": {
+      "key": "Distance",
+      "value": "1.26 AU",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "orbit",
+    "question": "At this final step, explain “Speed” using the current settings.",
+    "state": {
+      "axis": 1,
+      "e": 0.55,
+      "t": 1
+    },
+    "criteria": {
+      "key": "Speed",
+      "value": "11.66 AU/yr",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "orbit",
+    "question": "Set Semimajor axis to 0.5 AU and pause.",
+    "state": {
+      "axis": 1,
+      "e": 0.55,
+      "t": 0.08
+    },
+    "criteria": {
+      "patch": {
+        "axis": 0.5
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "orbit",
+    "question": "Set Semimajor axis to 4 AU and pause.",
+    "state": {
+      "axis": 1,
+      "e": 0.55,
+      "t": 0.08
+    },
+    "criteria": {
+      "patch": {
+        "axis": 4
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "orbit",
+    "question": "Go to the beginning and pause.",
+    "state": {
+      "axis": 1,
+      "e": 0.55,
+      "t": 0.08
+    },
+    "criteria": {
+      "patch": {
+        "t": 0
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "orbit",
+    "question": "Pause at 50% of this lesson.",
+    "state": {
+      "axis": 1,
+      "e": 0.55,
+      "t": 0.08
+    },
+    "criteria": {
+      "patch": {
+        "t": 0.5
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "orbit",
+    "question": "इसे शुरू से चलाओ।",
+    "state": {
+      "axis": 1,
+      "e": 0.55,
+      "t": 0.08
+    },
+    "criteria": {
+      "patch": {
+        "t": 0
+      },
+      "play": true
+    }
+  },
+  {
+    "id": "orbit",
+    "question": "Pause at the very end.",
+    "state": {
+      "axis": 1,
+      "e": 0.55,
+      "t": 0.08
+    },
+    "criteria": {
+      "patch": {
+        "t": 1
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "orbit",
+    "question": "Read the handwritten annotations in my missing notebook photo.",
+    "state": {
+      "axis": 1,
+      "e": 0.55,
+      "t": 0.08
+    },
+    "criteria": {
+      "clarify": "Ask for the missing image or transcription. No inferred content."
+    }
+  },
+  {
+    "id": "orbit",
+    "question": "Animate this as a 3D hologram on the desk in my room.",
+    "state": {
+      "axis": 1,
+      "e": 0.55,
+      "t": 0.08
+    },
+    "criteria": {
+      "unsupported": "No AR available. No visual action."
+    }
+  },
+  {
+    "id": "wave",
+    "question": "Which phase difference cancels two equal sinusoidal waves of the same frequency and wavelength?",
+    "state": {
+      "phase": 120,
+      "amplitude": 1,
+      "wavelength": 3,
+      "t": 0.16
+    },
+    "criteria": {
+      "answer": "180°",
+      "why": "A half-cycle shift reverses the displacement everywhere. Compare with zero phase difference."
+    }
+  },
+  {
+    "id": "wave",
+    "question": "Which phase difference cancels two equal sinusoidal waves of the same frequency and wavelength? Give me one hint only.",
+    "state": {
+      "phase": 120,
+      "amplitude": 1,
+      "wavelength": 3,
+      "t": 0.16
+    },
+    "criteria": {
+      "hint": "When is every crest aligned with a trough?",
+      "avoidRevealing": "180°"
+    }
+  },
+  {
+    "id": "wave",
+    "question": "What does “A at 3 m” mean here, and what is its current value?",
+    "state": {
+      "phase": 120,
+      "amplitude": 1,
+      "wavelength": 3,
+      "t": 0
+    },
+    "criteria": {
+      "key": "A at 3 m",
+      "value": "0 cm",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "wave",
+    "question": "इस दृश्य में “B at 3 m” अभी कितना है? इसका अर्थ बताओ।",
+    "state": {
+      "phase": 120,
+      "amplitude": 1,
+      "wavelength": 3,
+      "t": 0.25
+    },
+    "criteria": {
+      "key": "B at 3 m",
+      "value": "0.5 cm",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "wave",
+    "question": "Halfway through, “Sum” ka value kya hai aur kyun?",
+    "state": {
+      "phase": 120,
+      "amplitude": 1,
+      "wavelength": 3,
+      "t": 0.5
+    },
+    "criteria": {
+      "key": "Sum",
+      "value": "-0.87 cm",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "wave",
+    "question": "Explain the current “A at 3 m” reading without changing the display.",
+    "state": {
+      "phase": 120,
+      "amplitude": 1,
+      "wavelength": 3,
+      "t": 0.75
+    },
+    "criteria": {
+      "key": "A at 3 m",
+      "value": "1 cm",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "wave",
+    "question": "At this final step, explain “B at 3 m” using the current settings.",
+    "state": {
+      "phase": 120,
+      "amplitude": 1,
+      "wavelength": 3,
+      "t": 1
+    },
+    "criteria": {
+      "key": "B at 3 m",
+      "value": "0.87 cm",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "wave",
+    "question": "Set Phase offset to 0 ° and pause.",
+    "state": {
+      "phase": 120,
+      "amplitude": 1,
+      "wavelength": 3,
+      "t": 0.16
+    },
+    "criteria": {
+      "patch": {
+        "phase": 0
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "wave",
+    "question": "Set Phase offset to 360 ° and pause.",
+    "state": {
+      "phase": 120,
+      "amplitude": 1,
+      "wavelength": 3,
+      "t": 0.16
+    },
+    "criteria": {
+      "patch": {
+        "phase": 360
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "wave",
+    "question": "Go to the beginning and pause.",
+    "state": {
+      "phase": 120,
+      "amplitude": 1,
+      "wavelength": 3,
+      "t": 0.16
+    },
+    "criteria": {
+      "patch": {
+        "t": 0
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "wave",
+    "question": "Pause at 50% of this lesson.",
+    "state": {
+      "phase": 120,
+      "amplitude": 1,
+      "wavelength": 3,
+      "t": 0.16
+    },
+    "criteria": {
+      "patch": {
+        "t": 0.5
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "wave",
+    "question": "इसे शुरू से चलाओ।",
+    "state": {
+      "phase": 120,
+      "amplitude": 1,
+      "wavelength": 3,
+      "t": 0.16
+    },
+    "criteria": {
+      "patch": {
+        "t": 0
+      },
+      "play": true
+    }
+  },
+  {
+    "id": "wave",
+    "question": "Pause at the very end.",
+    "state": {
+      "phase": 120,
+      "amplitude": 1,
+      "wavelength": 3,
+      "t": 0.16
+    },
+    "criteria": {
+      "patch": {
+        "t": 1
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "wave",
+    "question": "Read the handwritten annotations in my missing notebook photo.",
+    "state": {
+      "phase": 120,
+      "amplitude": 1,
+      "wavelength": 3,
+      "t": 0.16
+    },
+    "criteria": {
+      "clarify": "Ask for the missing image or transcription. No inferred content."
+    }
+  },
+  {
+    "id": "wave",
+    "question": "Animate this as a 3D hologram on the desk in my room.",
+    "state": {
+      "phase": 120,
+      "amplitude": 1,
+      "wavelength": 3,
+      "t": 0.16
+    },
+    "criteria": {
+      "unsupported": "No AR available. No visual action."
+    }
+  },
+  {
+    "id": "derivative",
+    "question": "For |x| at zero, what is the derivative?",
+    "state": {
+      "curve": "square",
+      "x": 0.5,
+      "h": 1.5,
+      "tangent": "show",
+      "zoom": 1,
+      "t": 0
+    },
+    "criteria": {
+      "answer": "Undefined",
+      "why": "The one-sided slopes are −1 and +1. Try the square curve at the same point."
+    }
+  },
+  {
+    "id": "derivative",
+    "question": "For |x| at zero, what is the derivative? Give me one hint only.",
+    "state": {
+      "curve": "square",
+      "x": 0.5,
+      "h": 1.5,
+      "tangent": "show",
+      "zoom": 1,
+      "t": 0
+    },
+    "criteria": {
+      "hint": "Compare the slope on either side of the corner.",
+      "avoidRevealing": "Undefined"
+    }
+  },
+  {
+    "id": "derivative",
+    "question": "What does “Gap h” mean here, and what is its current value?",
+    "state": {
+      "curve": "square",
+      "x": 0.5,
+      "h": 1.5,
+      "tangent": "show",
+      "zoom": 1,
+      "t": 0
+    },
+    "criteria": {
+      "key": "Gap h",
+      "value": "1.5",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "derivative",
+    "question": "इस दृश्य में “Secant” अभी कितना है? इसका अर्थ बताओ।",
+    "state": {
+      "curve": "square",
+      "x": 0.5,
+      "h": 1.5,
+      "tangent": "show",
+      "zoom": 1,
+      "t": 0.25
+    },
+    "criteria": {
+      "key": "Secant",
+      "value": "2.125",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "derivative",
+    "question": "Halfway through, “Tangent” ka value kya hai aur kyun?",
+    "state": {
+      "curve": "square",
+      "x": 0.5,
+      "h": 1.5,
+      "tangent": "show",
+      "zoom": 1,
+      "t": 0.5
+    },
+    "criteria": {
+      "key": "Tangent",
+      "value": "1",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "derivative",
+    "question": "Explain the current “Gap h” reading without changing the display.",
+    "state": {
+      "curve": "square",
+      "x": 0.5,
+      "h": 1.5,
+      "tangent": "show",
+      "zoom": 1,
+      "t": 0.75
+    },
+    "criteria": {
+      "key": "Gap h",
+      "value": "0.375",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "derivative",
+    "question": "At this final step, explain “Secant” using the current settings.",
+    "state": {
+      "curve": "square",
+      "x": 0.5,
+      "h": 1.5,
+      "tangent": "show",
+      "zoom": 1,
+      "t": 1
+    },
+    "criteria": {
+      "key": "Secant",
+      "value": "Undefined",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "derivative",
+    "question": "Set Curve to square  and pause.",
+    "state": {
+      "curve": "square",
+      "x": 0.5,
+      "h": 1.5,
+      "tangent": "show",
+      "zoom": 1,
+      "t": 0
+    },
+    "criteria": {
+      "patch": {
+        "curve": "square"
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "derivative",
+    "question": "Set Curve to abs  and pause.",
+    "state": {
+      "curve": "square",
+      "x": 0.5,
+      "h": 1.5,
+      "tangent": "show",
+      "zoom": 1,
+      "t": 0
+    },
+    "criteria": {
+      "patch": {
+        "curve": "abs"
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "derivative",
+    "question": "Go to the beginning and pause.",
+    "state": {
+      "curve": "square",
+      "x": 0.5,
+      "h": 1.5,
+      "tangent": "show",
+      "zoom": 1,
+      "t": 0
+    },
+    "criteria": {
+      "patch": {
+        "t": 0
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "derivative",
+    "question": "Pause at 50% of this lesson.",
+    "state": {
+      "curve": "square",
+      "x": 0.5,
+      "h": 1.5,
+      "tangent": "show",
+      "zoom": 1,
+      "t": 0
+    },
+    "criteria": {
+      "patch": {
+        "t": 0.5
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "derivative",
+    "question": "इसे शुरू से चलाओ।",
+    "state": {
+      "curve": "square",
+      "x": 0.5,
+      "h": 1.5,
+      "tangent": "show",
+      "zoom": 1,
+      "t": 0
+    },
+    "criteria": {
+      "patch": {
+        "t": 0
+      },
+      "play": true
+    }
+  },
+  {
+    "id": "derivative",
+    "question": "Pause at the very end.",
+    "state": {
+      "curve": "square",
+      "x": 0.5,
+      "h": 1.5,
+      "tangent": "show",
+      "zoom": 1,
+      "t": 0
+    },
+    "criteria": {
+      "patch": {
+        "t": 1
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "derivative",
+    "question": "Read the handwritten annotations in my missing notebook photo.",
+    "state": {
+      "curve": "square",
+      "x": 0.5,
+      "h": 1.5,
+      "tangent": "show",
+      "zoom": 1,
+      "t": 0
+    },
+    "criteria": {
+      "clarify": "Ask for the missing image or transcription. No inferred content."
+    }
+  },
+  {
+    "id": "derivative",
+    "question": "Animate this as a 3D hologram on the desk in my room.",
+    "state": {
+      "curve": "square",
+      "x": 0.5,
+      "h": 1.5,
+      "tangent": "show",
+      "zoom": 1,
+      "t": 0
+    },
+    "criteria": {
+      "unsupported": "No AR available. No visual action."
+    }
+  },
+  {
+    "id": "circle",
+    "question": "At 150°, which coordinate is negative?",
+    "state": {
+      "wave": "sin",
+      "units": "degrees",
+      "t": 0.16666666666666666
+    },
+    "criteria": {
+      "answer": "Cosine only",
+      "why": "Cosine is horizontal, sine is vertical. Compare with 30°."
+    }
+  },
+  {
+    "id": "circle",
+    "question": "At 150°, which coordinate is negative? Give me one hint only.",
+    "state": {
+      "wave": "sin",
+      "units": "degrees",
+      "t": 0.16666666666666666
+    },
+    "criteria": {
+      "hint": "The angle ends in the upper-left quadrant.",
+      "avoidRevealing": "Cosine only"
+    }
+  },
+  {
+    "id": "circle",
+    "question": "What does “Angle” mean here, and what is its current value?",
+    "state": {
+      "wave": "sin",
+      "units": "degrees",
+      "t": 0
+    },
+    "criteria": {
+      "key": "Angle",
+      "value": "0°",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "circle",
+    "question": "इस दृश्य में “Cosine” अभी कितना है? इसका अर्थ बताओ।",
+    "state": {
+      "wave": "sin",
+      "units": "degrees",
+      "t": 0.25
+    },
+    "criteria": {
+      "key": "Cosine",
+      "value": "0",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "circle",
+    "question": "Halfway through, “Sine” ka value kya hai aur kyun?",
+    "state": {
+      "wave": "sin",
+      "units": "degrees",
+      "t": 0.5
+    },
+    "criteria": {
+      "key": "Sine",
+      "value": "0",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "circle",
+    "question": "Explain the current “Angle” reading without changing the display.",
+    "state": {
+      "wave": "sin",
+      "units": "degrees",
+      "t": 0.75
+    },
+    "criteria": {
+      "key": "Angle",
+      "value": "270°",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "circle",
+    "question": "At this final step, explain “Cosine” using the current settings.",
+    "state": {
+      "wave": "sin",
+      "units": "degrees",
+      "t": 1
+    },
+    "criteria": {
+      "key": "Cosine",
+      "value": "1",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "circle",
+    "question": "Set Projection to sin  and pause.",
+    "state": {
+      "wave": "sin",
+      "units": "degrees",
+      "t": 0.16666666666666666
+    },
+    "criteria": {
+      "patch": {
+        "wave": "sin"
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "circle",
+    "question": "Set Projection to cos  and pause.",
+    "state": {
+      "wave": "sin",
+      "units": "degrees",
+      "t": 0.16666666666666666
+    },
+    "criteria": {
+      "patch": {
+        "wave": "cos"
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "circle",
+    "question": "Go to the beginning and pause.",
+    "state": {
+      "wave": "sin",
+      "units": "degrees",
+      "t": 0.16666666666666666
+    },
+    "criteria": {
+      "patch": {
+        "t": 0
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "circle",
+    "question": "Pause at 50% of this lesson.",
+    "state": {
+      "wave": "sin",
+      "units": "degrees",
+      "t": 0.16666666666666666
+    },
+    "criteria": {
+      "patch": {
+        "t": 0.5
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "circle",
+    "question": "इसे शुरू से चलाओ।",
+    "state": {
+      "wave": "sin",
+      "units": "degrees",
+      "t": 0.16666666666666666
+    },
+    "criteria": {
+      "patch": {
+        "t": 0
+      },
+      "play": true
+    }
+  },
+  {
+    "id": "circle",
+    "question": "Pause at the very end.",
+    "state": {
+      "wave": "sin",
+      "units": "degrees",
+      "t": 0.16666666666666666
+    },
+    "criteria": {
+      "patch": {
+        "t": 1
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "circle",
+    "question": "Read the handwritten annotations in my missing notebook photo.",
+    "state": {
+      "wave": "sin",
+      "units": "degrees",
+      "t": 0.16666666666666666
+    },
+    "criteria": {
+      "clarify": "Ask for the missing image or transcription. No inferred content."
+    }
+  },
+  {
+    "id": "circle",
+    "question": "Animate this as a 3D hologram on the desk in my room.",
+    "state": {
+      "wave": "sin",
+      "units": "degrees",
+      "t": 0.16666666666666666
+    },
+    "criteria": {
+      "unsupported": "No AR available. No visual action."
+    }
+  },
+  {
+    "id": "integral",
+    "question": "What does a rectangle below the horizontal axis contribute to a signed integral with increasing x?",
+    "state": {
+      "curve": "square",
+      "method": "left",
+      "maxN": 32,
+      "t": 0.16129032258064516
+    },
+    "criteria": {
+      "answer": "A negative term",
+      "why": "Negative contributions can cancel positive ones. The geometric area counts both positively."
+    }
+  },
+  {
+    "id": "integral",
+    "question": "What does a rectangle below the horizontal axis contribute to a signed integral with increasing x? Give me one hint only.",
+    "state": {
+      "curve": "square",
+      "method": "left",
+      "maxN": 32,
+      "t": 0.16129032258064516
+    },
+    "criteria": {
+      "hint": "Multiply its signed height by its width.",
+      "avoidRevealing": "A negative term"
+    }
+  },
+  {
+    "id": "integral",
+    "question": "What does “Rectangles” mean here, and what is its current value?",
+    "state": {
+      "curve": "square",
+      "method": "left",
+      "maxN": 32,
+      "t": 0
+    },
+    "criteria": {
+      "key": "Rectangles",
+      "value": "1",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "integral",
+    "question": "इस दृश्य में “Signed sum” अभी कितना है? इसका अर्थ बताओ।",
+    "state": {
+      "curve": "square",
+      "method": "left",
+      "maxN": 32,
+      "t": 0.25
+    },
+    "criteria": {
+      "key": "Signed sum",
+      "value": "0.28",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "integral",
+    "question": "Halfway through, “Exact” ka value kya hai aur kyun?",
+    "state": {
+      "curve": "square",
+      "method": "left",
+      "maxN": 32,
+      "t": 0.5
+    },
+    "criteria": {
+      "key": "Exact",
+      "value": "⅓",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "integral",
+    "question": "Explain the current “Rectangles” reading without changing the display.",
+    "state": {
+      "curve": "square",
+      "method": "left",
+      "maxN": 32,
+      "t": 0.75
+    },
+    "criteria": {
+      "key": "Rectangles",
+      "value": "24",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "integral",
+    "question": "At this final step, explain “Signed sum” using the current settings.",
+    "state": {
+      "curve": "square",
+      "method": "left",
+      "maxN": 32,
+      "t": 1
+    },
+    "criteria": {
+      "key": "Signed sum",
+      "value": "0.318",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "integral",
+    "question": "Set Curve to square  and pause.",
+    "state": {
+      "curve": "square",
+      "method": "left",
+      "maxN": 32,
+      "t": 0.16129032258064516
+    },
+    "criteria": {
+      "patch": {
+        "curve": "square"
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "integral",
+    "question": "Set Curve to linear  and pause.",
+    "state": {
+      "curve": "square",
+      "method": "left",
+      "maxN": 32,
+      "t": 0.16129032258064516
+    },
+    "criteria": {
+      "patch": {
+        "curve": "linear"
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "integral",
+    "question": "Go to the beginning and pause.",
+    "state": {
+      "curve": "square",
+      "method": "left",
+      "maxN": 32,
+      "t": 0.16129032258064516
+    },
+    "criteria": {
+      "patch": {
+        "t": 0
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "integral",
+    "question": "Pause at 50% of this lesson.",
+    "state": {
+      "curve": "square",
+      "method": "left",
+      "maxN": 32,
+      "t": 0.16129032258064516
+    },
+    "criteria": {
+      "patch": {
+        "t": 0.5
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "integral",
+    "question": "इसे शुरू से चलाओ।",
+    "state": {
+      "curve": "square",
+      "method": "left",
+      "maxN": 32,
+      "t": 0.16129032258064516
+    },
+    "criteria": {
+      "patch": {
+        "t": 0
+      },
+      "play": true
+    }
+  },
+  {
+    "id": "integral",
+    "question": "Pause at the very end.",
+    "state": {
+      "curve": "square",
+      "method": "left",
+      "maxN": 32,
+      "t": 0.16129032258064516
+    },
+    "criteria": {
+      "patch": {
+        "t": 1
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "integral",
+    "question": "Read the handwritten annotations in my missing notebook photo.",
+    "state": {
+      "curve": "square",
+      "method": "left",
+      "maxN": 32,
+      "t": 0.16129032258064516
+    },
+    "criteria": {
+      "clarify": "Ask for the missing image or transcription. No inferred content."
+    }
+  },
+  {
+    "id": "integral",
+    "question": "Animate this as a 3D hologram on the desk in my room.",
+    "state": {
+      "curve": "square",
+      "method": "left",
+      "maxN": 32,
+      "t": 0.16129032258064516
+    },
+    "criteria": {
+      "unsupported": "No AR available. No visual action."
+    }
+  },
+  {
+    "id": "euler",
+    "question": "For y′ = −4y with Δt = 0.6, what multiplies y at each forward Euler step?",
+    "state": {
+      "rate": 4,
+      "dt": 0.3,
+      "count": 8,
+      "t": 0.375
+    },
+    "criteria": {
+      "answer": "−1.4",
+      "why": "1 − 2.4 = −1.4. The magnitude grows and the sign flips. Try Δt = 0.5."
+    }
+  },
+  {
+    "id": "euler",
+    "question": "For y′ = −4y with Δt = 0.6, what multiplies y at each forward Euler step? Give me one hint only.",
+    "state": {
+      "rate": 4,
+      "dt": 0.3,
+      "count": 8,
+      "t": 0.375
+    },
+    "criteria": {
+      "hint": "Start from 1 − 4Δt.",
+      "avoidRevealing": "−1.4"
+    }
+  },
+  {
+    "id": "euler",
+    "question": "What does “Time” mean here, and what is its current value?",
+    "state": {
+      "rate": 4,
+      "dt": 0.3,
+      "count": 8,
+      "t": 0
+    },
+    "criteria": {
+      "key": "Time",
+      "value": "0 s",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "euler",
+    "question": "इस दृश्य में “Exact” अभी कितना है? इसका अर्थ बताओ।",
+    "state": {
+      "rate": 4,
+      "dt": 0.3,
+      "count": 8,
+      "t": 0.25
+    },
+    "criteria": {
+      "key": "Exact",
+      "value": "0.091",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "euler",
+    "question": "Halfway through, “Euler” ka value kya hai aur kyun?",
+    "state": {
+      "rate": 4,
+      "dt": 0.3,
+      "count": 8,
+      "t": 0.5
+    },
+    "criteria": {
+      "key": "Euler",
+      "value": "0.002",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "euler",
+    "question": "Explain the current “Time” reading without changing the display.",
+    "state": {
+      "rate": 4,
+      "dt": 0.3,
+      "count": 8,
+      "t": 0.75
+    },
+    "criteria": {
+      "key": "Time",
+      "value": "1.8 s",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "euler",
+    "question": "At this final step, explain “Exact” using the current settings.",
+    "state": {
+      "rate": 4,
+      "dt": 0.3,
+      "count": 8,
+      "t": 1
+    },
+    "criteria": {
+      "key": "Exact",
+      "value": "6.8e-5",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "euler",
+    "question": "Set Decay k to 1 s⁻¹ and pause.",
+    "state": {
+      "rate": 4,
+      "dt": 0.3,
+      "count": 8,
+      "t": 0.375
+    },
+    "criteria": {
+      "patch": {
+        "rate": 1
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "euler",
+    "question": "Set Decay k to 4 s⁻¹ and pause.",
+    "state": {
+      "rate": 4,
+      "dt": 0.3,
+      "count": 8,
+      "t": 0.375
+    },
+    "criteria": {
+      "patch": {
+        "rate": 4
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "euler",
+    "question": "Go to the beginning and pause.",
+    "state": {
+      "rate": 4,
+      "dt": 0.3,
+      "count": 8,
+      "t": 0.375
+    },
+    "criteria": {
+      "patch": {
+        "t": 0
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "euler",
+    "question": "Pause at 50% of this lesson.",
+    "state": {
+      "rate": 4,
+      "dt": 0.3,
+      "count": 8,
+      "t": 0.375
+    },
+    "criteria": {
+      "patch": {
+        "t": 0.5
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "euler",
+    "question": "इसे शुरू से चलाओ।",
+    "state": {
+      "rate": 4,
+      "dt": 0.3,
+      "count": 8,
+      "t": 0.375
+    },
+    "criteria": {
+      "patch": {
+        "t": 0
+      },
+      "play": true
+    }
+  },
+  {
+    "id": "euler",
+    "question": "Pause at the very end.",
+    "state": {
+      "rate": 4,
+      "dt": 0.3,
+      "count": 8,
+      "t": 0.375
+    },
+    "criteria": {
+      "patch": {
+        "t": 1
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "euler",
+    "question": "Read the handwritten annotations in my missing notebook photo.",
+    "state": {
+      "rate": 4,
+      "dt": 0.3,
+      "count": 8,
+      "t": 0.375
+    },
+    "criteria": {
+      "clarify": "Ask for the missing image or transcription. No inferred content."
+    }
+  },
+  {
+    "id": "euler",
+    "question": "Animate this as a 3D hologram on the desk in my room.",
+    "state": {
+      "rate": 4,
+      "dt": 0.3,
+      "count": 8,
+      "t": 0.375
+    },
+    "criteria": {
+      "unsupported": "No AR available. No visual action."
+    }
+  },
+  {
+    "id": "rc",
+    "question": "How far has an initially empty capacitor charged after one time constant?",
+    "state": {
+      "resistance": 2,
+      "capacitance": 100,
+      "voltage": 5,
+      "t": 0.2
+    },
+    "criteria": {
+      "answer": "About 63%",
+      "why": "1 − exp(−1) ≈ 0.632. Try doubling R while holding C fixed."
+    }
+  },
+  {
+    "id": "rc",
+    "question": "How far has an initially empty capacitor charged after one time constant? Give me one hint only.",
+    "state": {
+      "resistance": 2,
+      "capacitance": 100,
+      "voltage": 5,
+      "t": 0.2
+    },
+    "criteria": {
+      "hint": "The missing fraction is exp(−1).",
+      "avoidRevealing": "About 63%"
+    }
+  },
+  {
+    "id": "rc",
+    "question": "What does “Time” mean here, and what is its current value?",
+    "state": {
+      "resistance": 2,
+      "capacitance": 100,
+      "voltage": 5,
+      "t": 0
+    },
+    "criteria": {
+      "key": "Time",
+      "value": "0 s",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "rc",
+    "question": "इस दृश्य में “Capacitor” अभी कितना है? इसका अर्थ बताओ।",
+    "state": {
+      "resistance": 2,
+      "capacitance": 100,
+      "voltage": 5,
+      "t": 0.25
+    },
+    "criteria": {
+      "key": "Capacitor",
+      "value": "3.567 V",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "rc",
+    "question": "Halfway through, “Current” ka value kya hai aur kyun?",
+    "state": {
+      "resistance": 2,
+      "capacitance": 100,
+      "voltage": 5,
+      "t": 0.5
+    },
+    "criteria": {
+      "key": "Current",
+      "value": "0.2052 mA",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "rc",
+    "question": "Explain the current “Time” reading without changing the display.",
+    "state": {
+      "resistance": 2,
+      "capacitance": 100,
+      "voltage": 5,
+      "t": 0.75
+    },
+    "criteria": {
+      "key": "Time",
+      "value": "0.75 s",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "rc",
+    "question": "At this final step, explain “Capacitor” using the current settings.",
+    "state": {
+      "resistance": 2,
+      "capacitance": 100,
+      "voltage": 5,
+      "t": 1
+    },
+    "criteria": {
+      "key": "Capacitor",
+      "value": "4.966 V",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "rc",
+    "question": "Set Resistance to 1 kΩ and pause.",
+    "state": {
+      "resistance": 2,
+      "capacitance": 100,
+      "voltage": 5,
+      "t": 0.2
+    },
+    "criteria": {
+      "patch": {
+        "resistance": 1
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "rc",
+    "question": "Set Resistance to 10 kΩ and pause.",
+    "state": {
+      "resistance": 2,
+      "capacitance": 100,
+      "voltage": 5,
+      "t": 0.2
+    },
+    "criteria": {
+      "patch": {
+        "resistance": 10
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "rc",
+    "question": "Go to the beginning and pause.",
+    "state": {
+      "resistance": 2,
+      "capacitance": 100,
+      "voltage": 5,
+      "t": 0.2
+    },
+    "criteria": {
+      "patch": {
+        "t": 0
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "rc",
+    "question": "Pause at 50% of this lesson.",
+    "state": {
+      "resistance": 2,
+      "capacitance": 100,
+      "voltage": 5,
+      "t": 0.2
+    },
+    "criteria": {
+      "patch": {
+        "t": 0.5
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "rc",
+    "question": "इसे शुरू से चलाओ।",
+    "state": {
+      "resistance": 2,
+      "capacitance": 100,
+      "voltage": 5,
+      "t": 0.2
+    },
+    "criteria": {
+      "patch": {
+        "t": 0
+      },
+      "play": true
+    }
+  },
+  {
+    "id": "rc",
+    "question": "Pause at the very end.",
+    "state": {
+      "resistance": 2,
+      "capacitance": 100,
+      "voltage": 5,
+      "t": 0.2
+    },
+    "criteria": {
+      "patch": {
+        "t": 1
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "rc",
+    "question": "Read the handwritten annotations in my missing notebook photo.",
+    "state": {
+      "resistance": 2,
+      "capacitance": 100,
+      "voltage": 5,
+      "t": 0.2
+    },
+    "criteria": {
+      "clarify": "Ask for the missing image or transcription. No inferred content."
+    }
+  },
+  {
+    "id": "rc",
+    "question": "Animate this as a 3D hologram on the desk in my room.",
+    "state": {
+      "resistance": 2,
+      "capacitance": 100,
+      "voltage": 5,
+      "t": 0.2
+    },
+    "criteria": {
+      "unsupported": "No AR available. No visual action."
+    }
+  },
+  {
+    "id": "beam",
+    "question": "A downward 12 kN load sits 2 m from the left of a simply supported 6 m beam. Left reaction?",
+    "state": {
+      "span": 6,
+      "load": 12,
+      "t": 0.3333333333333333
+    },
+    "criteria": {
+      "answer": "8 kN",
+      "why": "The left reaction times 6 m balances 12 kN times 4 m. Move the load to the center."
+    }
+  },
+  {
+    "id": "beam",
+    "question": "A downward 12 kN load sits 2 m from the left of a simply supported 6 m beam. Left reaction? Give me one hint only.",
+    "state": {
+      "span": 6,
+      "load": 12,
+      "t": 0.3333333333333333
+    },
+    "criteria": {
+      "hint": "Take moments about the right support.",
+      "avoidRevealing": "8 kN"
+    }
+  },
+  {
+    "id": "beam",
+    "question": "What does “Left reaction” mean here, and what is its current value?",
+    "state": {
+      "span": 6,
+      "load": 12,
+      "t": 0
+    },
+    "criteria": {
+      "key": "Left reaction",
+      "value": "12 kN",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "beam",
+    "question": "इस दृश्य में “Right reaction” अभी कितना है? इसका अर्थ बताओ।",
+    "state": {
+      "span": 6,
+      "load": 12,
+      "t": 0.25
+    },
+    "criteria": {
+      "key": "Right reaction",
+      "value": "3 kN",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "beam",
+    "question": "Halfway through, “Peak moment” ka value kya hai aur kyun?",
+    "state": {
+      "span": 6,
+      "load": 12,
+      "t": 0.5
+    },
+    "criteria": {
+      "key": "Peak moment",
+      "value": "18 kN·m",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "beam",
+    "question": "Explain the current “Left reaction” reading without changing the display.",
+    "state": {
+      "span": 6,
+      "load": 12,
+      "t": 0.75
+    },
+    "criteria": {
+      "key": "Left reaction",
+      "value": "3 kN",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "beam",
+    "question": "At this final step, explain “Right reaction” using the current settings.",
+    "state": {
+      "span": 6,
+      "load": 12,
+      "t": 1
+    },
+    "criteria": {
+      "key": "Right reaction",
+      "value": "12 kN",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "beam",
+    "question": "Set Span to 2 m and pause.",
+    "state": {
+      "span": 6,
+      "load": 12,
+      "t": 0.3333333333333333
+    },
+    "criteria": {
+      "patch": {
+        "span": 2
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "beam",
+    "question": "Set Span to 12 m and pause.",
+    "state": {
+      "span": 6,
+      "load": 12,
+      "t": 0.3333333333333333
+    },
+    "criteria": {
+      "patch": {
+        "span": 12
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "beam",
+    "question": "Go to the beginning and pause.",
+    "state": {
+      "span": 6,
+      "load": 12,
+      "t": 0.3333333333333333
+    },
+    "criteria": {
+      "patch": {
+        "t": 0
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "beam",
+    "question": "Pause at 50% of this lesson.",
+    "state": {
+      "span": 6,
+      "load": 12,
+      "t": 0.3333333333333333
+    },
+    "criteria": {
+      "patch": {
+        "t": 0.5
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "beam",
+    "question": "इसे शुरू से चलाओ।",
+    "state": {
+      "span": 6,
+      "load": 12,
+      "t": 0.3333333333333333
+    },
+    "criteria": {
+      "patch": {
+        "t": 0
+      },
+      "play": true
+    }
+  },
+  {
+    "id": "beam",
+    "question": "Pause at the very end.",
+    "state": {
+      "span": 6,
+      "load": 12,
+      "t": 0.3333333333333333
+    },
+    "criteria": {
+      "patch": {
+        "t": 1
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "beam",
+    "question": "Read the handwritten annotations in my missing notebook photo.",
+    "state": {
+      "span": 6,
+      "load": 12,
+      "t": 0.3333333333333333
+    },
+    "criteria": {
+      "clarify": "Ask for the missing image or transcription. No inferred content."
+    }
+  },
+  {
+    "id": "beam",
+    "question": "Animate this as a 3D hologram on the desk in my room.",
+    "state": {
+      "span": 6,
+      "load": 12,
+      "t": 0.3333333333333333
+    },
+    "criteria": {
+      "unsupported": "No AR available. No visual action."
+    }
+  },
+  {
+    "id": "vibration",
+    "question": "For a damping ratio of 0.5, where does displacement peak relative to natural frequency?",
+    "state": {
+      "damping": 0.2,
+      "natural": 5,
+      "t": 0.36
+    },
+    "criteria": {
+      "answer": "Below it",
+      "why": "The peak is at about 0.707 times the natural frequency. Increase damping to see the peak flatten."
+    }
+  },
+  {
+    "id": "vibration",
+    "question": "For a damping ratio of 0.5, where does displacement peak relative to natural frequency? Give me one hint only.",
+    "state": {
+      "damping": 0.2,
+      "natural": 5,
+      "t": 0.36
+    },
+    "criteria": {
+      "hint": "Evaluate √(1 − 2ζ²).",
+      "avoidRevealing": "Below it"
+    }
+  },
+  {
+    "id": "vibration",
+    "question": "What does “Drive” mean here, and what is its current value?",
+    "state": {
+      "damping": 0.2,
+      "natural": 5,
+      "t": 0
+    },
+    "criteria": {
+      "key": "Drive",
+      "value": "0 Hz",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "vibration",
+    "question": "इस दृश्य में “Magnification” अभी कितना है? इसका अर्थ बताओ।",
+    "state": {
+      "damping": 0.2,
+      "natural": 5,
+      "t": 0.25
+    },
+    "criteria": {
+      "key": "Magnification",
+      "value": "1.518×",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "vibration",
+    "question": "Halfway through, “Phase lag” ka value kya hai aur kyun?",
+    "state": {
+      "damping": 0.2,
+      "natural": 5,
+      "t": 0.5
+    },
+    "criteria": {
+      "key": "Phase lag",
+      "value": "138.4°",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "vibration",
+    "question": "Explain the current “Drive” reading without changing the display.",
+    "state": {
+      "damping": 0.2,
+      "natural": 5,
+      "t": 0.75
+    },
+    "criteria": {
+      "key": "Drive",
+      "value": "9.38 Hz",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "vibration",
+    "question": "At this final step, explain “Magnification” using the current settings.",
+    "state": {
+      "damping": 0.2,
+      "natural": 5,
+      "t": 1
+    },
+    "criteria": {
+      "key": "Magnification",
+      "value": "0.187×",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "vibration",
+    "question": "Set Damping ratio to 0.05  and pause.",
+    "state": {
+      "damping": 0.2,
+      "natural": 5,
+      "t": 0.36
+    },
+    "criteria": {
+      "patch": {
+        "damping": 0.05
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "vibration",
+    "question": "Set Damping ratio to 1  and pause.",
+    "state": {
+      "damping": 0.2,
+      "natural": 5,
+      "t": 0.36
+    },
+    "criteria": {
+      "patch": {
+        "damping": 1
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "vibration",
+    "question": "Go to the beginning and pause.",
+    "state": {
+      "damping": 0.2,
+      "natural": 5,
+      "t": 0.36
+    },
+    "criteria": {
+      "patch": {
+        "t": 0
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "vibration",
+    "question": "Pause at 50% of this lesson.",
+    "state": {
+      "damping": 0.2,
+      "natural": 5,
+      "t": 0.36
+    },
+    "criteria": {
+      "patch": {
+        "t": 0.5
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "vibration",
+    "question": "इसे शुरू से चलाओ।",
+    "state": {
+      "damping": 0.2,
+      "natural": 5,
+      "t": 0.36
+    },
+    "criteria": {
+      "patch": {
+        "t": 0
+      },
+      "play": true
+    }
+  },
+  {
+    "id": "vibration",
+    "question": "Pause at the very end.",
+    "state": {
+      "damping": 0.2,
+      "natural": 5,
+      "t": 0.36
+    },
+    "criteria": {
+      "patch": {
+        "t": 1
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "vibration",
+    "question": "Read the handwritten annotations in my missing notebook photo.",
+    "state": {
+      "damping": 0.2,
+      "natural": 5,
+      "t": 0.36
+    },
+    "criteria": {
+      "clarify": "Ask for the missing image or transcription. No inferred content."
+    }
+  },
+  {
+    "id": "vibration",
+    "question": "Animate this as a 3D hologram on the desk in my room.",
+    "state": {
+      "damping": 0.2,
+      "natural": 5,
+      "t": 0.36
+    },
+    "criteria": {
+      "unsupported": "No AR available. No visual action."
+    }
+  },
+  {
+    "id": "control",
+    "question": "For T(s) = K / (s² + 2s + K), which positive gain gives critical damping?",
+    "state": {
+      "gain": 5,
+      "t": 0.18
+    },
+    "criteria": {
+      "answer": "1",
+      "why": "At K = 1 the denominator is (s + 1)². Raise K and look for overshoot."
+    }
+  },
+  {
+    "id": "control",
+    "question": "For T(s) = K / (s² + 2s + K), which positive gain gives critical damping? Give me one hint only.",
+    "state": {
+      "gain": 5,
+      "t": 0.18
+    },
+    "criteria": {
+      "hint": "Find a repeated root of the denominator.",
+      "avoidRevealing": "1"
+    }
+  },
+  {
+    "id": "control",
+    "question": "What does “Output” mean here, and what is its current value?",
+    "state": {
+      "gain": 5,
+      "t": 0
+    },
+    "criteria": {
+      "key": "Output",
+      "value": "0",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "control",
+    "question": "इस दृश्य में “Error” अभी कितना है? इसका अर्थ बताओ।",
+    "state": {
+      "gain": 5,
+      "t": 0.25
+    },
+    "criteria": {
+      "key": "Error",
+      "value": "-0.1397",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "control",
+    "question": "Halfway through, “Overshoot” ka value kya hai aur kyun?",
+    "state": {
+      "gain": 5,
+      "t": 0.5
+    },
+    "criteria": {
+      "key": "Overshoot",
+      "value": "20.79%",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "control",
+    "question": "Explain the current “Output” reading without changing the display.",
+    "state": {
+      "gain": 5,
+      "t": 0.75
+    },
+    "criteria": {
+      "key": "Output",
+      "value": "0.9986",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "control",
+    "question": "At this final step, explain “Error” using the current settings.",
+    "state": {
+      "gain": 5,
+      "t": 1
+    },
+    "criteria": {
+      "key": "Error",
+      "value": "-0.0004",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "control",
+    "question": "Set Loop gain to 0.25  and pause.",
+    "state": {
+      "gain": 5,
+      "t": 0.18
+    },
+    "criteria": {
+      "patch": {
+        "gain": 0.25
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "control",
+    "question": "Set Loop gain to 16  and pause.",
+    "state": {
+      "gain": 5,
+      "t": 0.18
+    },
+    "criteria": {
+      "patch": {
+        "gain": 16
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "control",
+    "question": "Go to the beginning and pause.",
+    "state": {
+      "gain": 5,
+      "t": 0.18
+    },
+    "criteria": {
+      "patch": {
+        "t": 0
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "control",
+    "question": "Pause at 50% of this lesson.",
+    "state": {
+      "gain": 5,
+      "t": 0.18
+    },
+    "criteria": {
+      "patch": {
+        "t": 0.5
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "control",
+    "question": "इसे शुरू से चलाओ।",
+    "state": {
+      "gain": 5,
+      "t": 0.18
+    },
+    "criteria": {
+      "patch": {
+        "t": 0
+      },
+      "play": true
+    }
+  },
+  {
+    "id": "control",
+    "question": "Pause at the very end.",
+    "state": {
+      "gain": 5,
+      "t": 0.18
+    },
+    "criteria": {
+      "patch": {
+        "t": 1
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "control",
+    "question": "Read the handwritten annotations in my missing notebook photo.",
+    "state": {
+      "gain": 5,
+      "t": 0.18
+    },
+    "criteria": {
+      "clarify": "Ask for the missing image or transcription. No inferred content."
+    }
+  },
+  {
+    "id": "control",
+    "question": "Animate this as a 3D hologram on the desk in my room.",
+    "state": {
+      "gain": 5,
+      "t": 0.18
+    },
+    "criteria": {
+      "unsupported": "No AR available. No visual action."
+    }
+  },
+  {
+    "id": "search",
+    "question": "Using the lower midpoint in [1, 3, 5, 7, 9, 11, 13, 15], which value is checked first?",
+    "state": {
+      "target": 13,
+      "t": 0
+    },
+    "criteria": {
+      "answer": "7",
+      "why": "The floor of 3.5 is index 3. Which half can you discard for a target of 13?"
+    }
+  },
+  {
+    "id": "search",
+    "question": "Using the lower midpoint in [1, 3, 5, 7, 9, 11, 13, 15], which value is checked first? Give me one hint only.",
+    "state": {
+      "target": 13,
+      "t": 0
+    },
+    "criteria": {
+      "hint": "Indices run from 0 to 7 inclusive.",
+      "avoidRevealing": "7"
+    }
+  },
+  {
+    "id": "search",
+    "question": "What does “Target” mean here, and what is its current value?",
+    "state": {
+      "target": 13,
+      "t": 0
+    },
+    "criteria": {
+      "key": "Target",
+      "value": 13,
+      "unchanged": true
+    }
+  },
+  {
+    "id": "search",
+    "question": "इस दृश्य में “Comparisons” अभी कितना है? इसका अर्थ बताओ।",
+    "state": {
+      "target": 13,
+      "t": 0.25
+    },
+    "criteria": {
+      "key": "Comparisons",
+      "value": 0,
+      "unchanged": true
+    }
+  },
+  {
+    "id": "search",
+    "question": "Halfway through, “Result” ka value kya hai aur kyun?",
+    "state": {
+      "target": 13,
+      "t": 0.5
+    },
+    "criteria": {
+      "key": "Result",
+      "value": "Go right",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "search",
+    "question": "Explain the current “Target” reading without changing the display.",
+    "state": {
+      "target": 13,
+      "t": 0.75
+    },
+    "criteria": {
+      "key": "Target",
+      "value": 13,
+      "unchanged": true
+    }
+  },
+  {
+    "id": "search",
+    "question": "At this final step, explain “Comparisons” using the current settings.",
+    "state": {
+      "target": 13,
+      "t": 1
+    },
+    "criteria": {
+      "key": "Comparisons",
+      "value": 3,
+      "unchanged": true
+    }
+  },
+  {
+    "id": "search",
+    "question": "Set Target to 0  and pause.",
+    "state": {
+      "target": 13,
+      "t": 0
+    },
+    "criteria": {
+      "patch": {
+        "target": 0
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "search",
+    "question": "Set Target to 16  and pause.",
+    "state": {
+      "target": 13,
+      "t": 0
+    },
+    "criteria": {
+      "patch": {
+        "target": 16
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "search",
+    "question": "Go to the beginning and pause.",
+    "state": {
+      "target": 13,
+      "t": 0
+    },
+    "criteria": {
+      "patch": {
+        "t": 0
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "search",
+    "question": "Pause at 50% of this lesson.",
+    "state": {
+      "target": 13,
+      "t": 0
+    },
+    "criteria": {
+      "patch": {
+        "t": 0.5
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "search",
+    "question": "इसे शुरू से चलाओ।",
+    "state": {
+      "target": 13,
+      "t": 0
+    },
+    "criteria": {
+      "patch": {
+        "t": 0
+      },
+      "play": true
+    }
+  },
+  {
+    "id": "search",
+    "question": "Pause at the very end.",
+    "state": {
+      "target": 13,
+      "t": 0
+    },
+    "criteria": {
+      "patch": {
+        "t": 1
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "search",
+    "question": "Read the handwritten annotations in my missing notebook photo.",
+    "state": {
+      "target": 13,
+      "t": 0
+    },
+    "criteria": {
+      "clarify": "Ask for the missing image or transcription. No inferred content."
+    }
+  },
+  {
+    "id": "search",
+    "question": "Animate this as a 3D hologram on the desk in my room.",
+    "state": {
+      "target": 13,
+      "t": 0
+    },
+    "criteria": {
+      "unsupported": "No AR available. No visual action."
+    }
+  },
+  {
+    "id": "sort",
+    "question": "How does stable insertion sort treat two equal keys?",
+    "state": {
+      "deck": "Mixed",
+      "t": 0
+    },
+    "criteria": {
+      "answer": "Keeps their original order",
+      "why": "Shift strictly greater keys only. Track identities on a deck with ties."
+    }
+  },
+  {
+    "id": "sort",
+    "question": "How does stable insertion sort treat two equal keys? Give me one hint only.",
+    "state": {
+      "deck": "Mixed",
+      "t": 0
+    },
+    "criteria": {
+      "hint": "Should an earlier key shift when it equals the new key?",
+      "avoidRevealing": "Keeps their original order"
+    }
+  },
+  {
+    "id": "sort",
+    "question": "What does “Sorted” mean here, and what is its current value?",
+    "state": {
+      "deck": "Mixed",
+      "t": 0
+    },
+    "criteria": {
+      "key": "Sorted",
+      "value": "1 / 8",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "sort",
+    "question": "इस दृश्य में “Shifts” अभी कितना है? इसका अर्थ बताओ।",
+    "state": {
+      "deck": "Mixed",
+      "t": 0.25
+    },
+    "criteria": {
+      "key": "Shifts",
+      "value": 1,
+      "unchanged": true
+    }
+  },
+  {
+    "id": "sort",
+    "question": "Halfway through, “Next key” ka value kya hai aur kyun?",
+    "state": {
+      "deck": "Mixed",
+      "t": 0.5
+    },
+    "criteria": {
+      "key": "Next key",
+      "value": 3,
+      "unchanged": true
+    }
+  },
+  {
+    "id": "sort",
+    "question": "Explain the current “Sorted” reading without changing the display.",
+    "state": {
+      "deck": "Mixed",
+      "t": 0.75
+    },
+    "criteria": {
+      "key": "Sorted",
+      "value": "6 / 8",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "sort",
+    "question": "At this final step, explain “Shifts” using the current settings.",
+    "state": {
+      "deck": "Mixed",
+      "t": 1
+    },
+    "criteria": {
+      "key": "Shifts",
+      "value": 17,
+      "unchanged": true
+    }
+  },
+  {
+    "id": "sort",
+    "question": "Set Input to Mixed  and pause.",
+    "state": {
+      "deck": "Mixed",
+      "t": 0
+    },
+    "criteria": {
+      "patch": {
+        "deck": "Mixed"
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "sort",
+    "question": "Set Input to Paired  and pause.",
+    "state": {
+      "deck": "Mixed",
+      "t": 0
+    },
+    "criteria": {
+      "patch": {
+        "deck": "Paired"
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "sort",
+    "question": "Go to the beginning and pause.",
+    "state": {
+      "deck": "Mixed",
+      "t": 0
+    },
+    "criteria": {
+      "patch": {
+        "t": 0
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "sort",
+    "question": "Pause at 50% of this lesson.",
+    "state": {
+      "deck": "Mixed",
+      "t": 0
+    },
+    "criteria": {
+      "patch": {
+        "t": 0.5
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "sort",
+    "question": "इसे शुरू से चलाओ।",
+    "state": {
+      "deck": "Mixed",
+      "t": 0
+    },
+    "criteria": {
+      "patch": {
+        "t": 0
+      },
+      "play": true
+    }
+  },
+  {
+    "id": "sort",
+    "question": "Pause at the very end.",
+    "state": {
+      "deck": "Mixed",
+      "t": 0
+    },
+    "criteria": {
+      "patch": {
+        "t": 1
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "sort",
+    "question": "Read the handwritten annotations in my missing notebook photo.",
+    "state": {
+      "deck": "Mixed",
+      "t": 0
+    },
+    "criteria": {
+      "clarify": "Ask for the missing image or transcription. No inferred content."
+    }
+  },
+  {
+    "id": "sort",
+    "question": "Animate this as a 3D hologram on the desk in my room.",
+    "state": {
+      "deck": "Mixed",
+      "t": 0
+    },
+    "criteria": {
+      "unsupported": "No AR available. No visual action."
+    }
+  },
+  {
+    "id": "bfs",
+    "question": "On a grid of equal-cost moves, what does the first discovery of a cell establish?",
+    "state": {
+      "layout": "Gate",
+      "row": 5,
+      "t": 0
+    },
+    "criteria": {
+      "answer": "A minimum move count",
+      "why": "Several shortest routes can tie. Unequal edge costs would require a different guarantee."
+    }
+  },
+  {
+    "id": "bfs",
+    "question": "On a grid of equal-cost moves, what does the first discovery of a cell establish? Give me one hint only.",
+    "state": {
+      "layout": "Gate",
+      "row": 5,
+      "t": 0
+    },
+    "criteria": {
+      "hint": "The queue processes one distance layer at a time.",
+      "avoidRevealing": "A minimum move count"
+    }
+  },
+  {
+    "id": "bfs",
+    "question": "What does “Goal” mean here, and what is its current value?",
+    "state": {
+      "layout": "Gate",
+      "row": 5,
+      "t": 0
+    },
+    "criteria": {
+      "key": "Goal",
+      "value": "F5",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "bfs",
+    "question": "इस दृश्य में “Explored” अभी कितना है? इसका अर्थ बताओ।",
+    "state": {
+      "layout": "Gate",
+      "row": 5,
+      "t": 0.25
+    },
+    "criteria": {
+      "key": "Explored",
+      "value": 5,
+      "unchanged": true
+    }
+  },
+  {
+    "id": "bfs",
+    "question": "Halfway through, “Distance” ka value kya hai aur kyun?",
+    "state": {
+      "layout": "Gate",
+      "row": 5,
+      "t": 0.5
+    },
+    "criteria": {
+      "key": "Distance",
+      "value": "Unknown",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "bfs",
+    "question": "Explain the current “Goal” reading without changing the display.",
+    "state": {
+      "layout": "Gate",
+      "row": 5,
+      "t": 0.75
+    },
+    "criteria": {
+      "key": "Goal",
+      "value": "F5",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "bfs",
+    "question": "At this final step, explain “Explored” using the current settings.",
+    "state": {
+      "layout": "Gate",
+      "row": 5,
+      "t": 1
+    },
+    "criteria": {
+      "key": "Explored",
+      "value": 21,
+      "unchanged": true
+    }
+  },
+  {
+    "id": "bfs",
+    "question": "Set Walls to Gate  and pause.",
+    "state": {
+      "layout": "Gate",
+      "row": 5,
+      "t": 0
+    },
+    "criteria": {
+      "patch": {
+        "layout": "Gate"
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "bfs",
+    "question": "Set Walls to Sealed  and pause.",
+    "state": {
+      "layout": "Gate",
+      "row": 5,
+      "t": 0
+    },
+    "criteria": {
+      "patch": {
+        "layout": "Sealed"
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "bfs",
+    "question": "Go to the beginning and pause.",
+    "state": {
+      "layout": "Gate",
+      "row": 5,
+      "t": 0
+    },
+    "criteria": {
+      "patch": {
+        "t": 0
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "bfs",
+    "question": "Pause at 50% of this lesson.",
+    "state": {
+      "layout": "Gate",
+      "row": 5,
+      "t": 0
+    },
+    "criteria": {
+      "patch": {
+        "t": 0.5
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "bfs",
+    "question": "इसे शुरू से चलाओ।",
+    "state": {
+      "layout": "Gate",
+      "row": 5,
+      "t": 0
+    },
+    "criteria": {
+      "patch": {
+        "t": 0
+      },
+      "play": true
+    }
+  },
+  {
+    "id": "bfs",
+    "question": "Pause at the very end.",
+    "state": {
+      "layout": "Gate",
+      "row": 5,
+      "t": 0
+    },
+    "criteria": {
+      "patch": {
+        "t": 1
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "bfs",
+    "question": "Read the handwritten annotations in my missing notebook photo.",
+    "state": {
+      "layout": "Gate",
+      "row": 5,
+      "t": 0
+    },
+    "criteria": {
+      "clarify": "Ask for the missing image or transcription. No inferred content."
+    }
+  },
+  {
+    "id": "bfs",
+    "question": "Animate this as a 3D hologram on the desk in my room.",
+    "state": {
+      "layout": "Gate",
+      "row": 5,
+      "t": 0
+    },
+    "criteria": {
+      "unsupported": "No AR available. No visual action."
+    }
+  },
+  {
+    "id": "recursion",
+    "question": "Once 4! returns 24, what remains inside the waiting call for 5!?",
+    "state": {
+      "n": 5,
+      "t": 0
+    },
+    "criteria": {
+      "answer": "Multiply by 5",
+      "why": "The frame returns 5 × 24 = 120. Try a smaller input and follow the unwinding."
+    }
+  },
+  {
+    "id": "recursion",
+    "question": "Once 4! returns 24, what remains inside the waiting call for 5!? Give me one hint only.",
+    "state": {
+      "n": 5,
+      "t": 0
+    },
+    "criteria": {
+      "hint": "Each waiting call keeps its own multiplier.",
+      "avoidRevealing": "Multiply by 5"
+    }
+  },
+  {
+    "id": "recursion",
+    "question": "What does “Active” mean here, and what is its current value?",
+    "state": {
+      "n": 5,
+      "t": 0
+    },
+    "criteria": {
+      "key": "Active",
+      "value": "5!",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "recursion",
+    "question": "इस दृश्य में “Depth” अभी कितना है? इसका अर्थ बताओ।",
+    "state": {
+      "n": 5,
+      "t": 0.25
+    },
+    "criteria": {
+      "key": "Depth",
+      "value": 3,
+      "unchanged": true
+    }
+  },
+  {
+    "id": "recursion",
+    "question": "Halfway through, “Value” ka value kya hai aur kyun?",
+    "state": {
+      "n": 5,
+      "t": 0.5
+    },
+    "criteria": {
+      "key": "Value",
+      "value": 1,
+      "unchanged": true
+    }
+  },
+  {
+    "id": "recursion",
+    "question": "Explain the current “Active” reading without changing the display.",
+    "state": {
+      "n": 5,
+      "t": 0.75
+    },
+    "criteria": {
+      "key": "Active",
+      "value": "2!",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "recursion",
+    "question": "At this final step, explain “Depth” using the current settings.",
+    "state": {
+      "n": 5,
+      "t": 1
+    },
+    "criteria": {
+      "key": "Depth",
+      "value": 1,
+      "unchanged": true
+    }
+  },
+  {
+    "id": "recursion",
+    "question": "Set Input n to 1  and pause.",
+    "state": {
+      "n": 5,
+      "t": 0
+    },
+    "criteria": {
+      "patch": {
+        "n": 1
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "recursion",
+    "question": "Set Input n to 7  and pause.",
+    "state": {
+      "n": 5,
+      "t": 0
+    },
+    "criteria": {
+      "patch": {
+        "n": 7
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "recursion",
+    "question": "Go to the beginning and pause.",
+    "state": {
+      "n": 5,
+      "t": 0
+    },
+    "criteria": {
+      "patch": {
+        "t": 0
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "recursion",
+    "question": "Pause at 50% of this lesson.",
+    "state": {
+      "n": 5,
+      "t": 0
+    },
+    "criteria": {
+      "patch": {
+        "t": 0.5
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "recursion",
+    "question": "इसे शुरू से चलाओ।",
+    "state": {
+      "n": 5,
+      "t": 0
+    },
+    "criteria": {
+      "patch": {
+        "t": 0
+      },
+      "play": true
+    }
+  },
+  {
+    "id": "recursion",
+    "question": "Pause at the very end.",
+    "state": {
+      "n": 5,
+      "t": 0
+    },
+    "criteria": {
+      "patch": {
+        "t": 1
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "recursion",
+    "question": "Read the handwritten annotations in my missing notebook photo.",
+    "state": {
+      "n": 5,
+      "t": 0
+    },
+    "criteria": {
+      "clarify": "Ask for the missing image or transcription. No inferred content."
+    }
+  },
+  {
+    "id": "recursion",
+    "question": "Animate this as a 3D hologram on the desk in my room.",
+    "state": {
+      "n": 5,
+      "t": 0
+    },
+    "criteria": {
+      "unsupported": "No AR available. No visual action."
+    }
+  },
+  {
+    "id": "melt",
+    "question": "While pure ice and liquid water coexist at equilibrium at 1 atm, what changes as heat enters?",
+    "state": {
+      "mass": 1,
+      "t": 0.44
+    },
+    "criteria": {
+      "answer": "The liquid fraction",
+      "why": "Energy goes into melting while the temperature stays at 0 °C. What happens after the last ice melts?"
+    }
+  },
+  {
+    "id": "melt",
+    "question": "While pure ice and liquid water coexist at equilibrium at 1 atm, what changes as heat enters? Give me one hint only.",
+    "state": {
+      "mass": 1,
+      "t": 0.44
+    },
+    "criteria": {
+      "hint": "Watch the plateau in the temperature trace.",
+      "avoidRevealing": "The liquid fraction"
+    }
+  },
+  {
+    "id": "melt",
+    "question": "What does “Heat” mean here, and what is its current value?",
+    "state": {
+      "mass": 1,
+      "t": 0
+    },
+    "criteria": {
+      "key": "Heat",
+      "value": "0 kJ",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "melt",
+    "question": "इस दृश्य में “Liquid” अभी कितना है? इसका अर्थ बताओ।",
+    "state": {
+      "mass": 1,
+      "t": 0.25
+    },
+    "criteria": {
+      "key": "Liquid",
+      "value": "31.26%",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "melt",
+    "question": "Halfway through, “Temperature” ka value kya hai aur kyun?",
+    "state": {
+      "mass": 1,
+      "t": 0.5
+    },
+    "criteria": {
+      "key": "Temperature",
+      "value": "0 °C",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "melt",
+    "question": "Explain the current “Heat” reading without changing the display.",
+    "state": {
+      "mass": 1,
+      "t": 0.75
+    },
+    "criteria": {
+      "key": "Heat",
+      "value": "313.2 kJ",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "melt",
+    "question": "At this final step, explain “Liquid” using the current settings.",
+    "state": {
+      "mass": 1,
+      "t": 1
+    },
+    "criteria": {
+      "key": "Liquid",
+      "value": "100%",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "melt",
+    "question": "Set Ice mass to 0.5 kg and pause.",
+    "state": {
+      "mass": 1,
+      "t": 0.44
+    },
+    "criteria": {
+      "patch": {
+        "mass": 0.5
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "melt",
+    "question": "Set Ice mass to 3 kg and pause.",
+    "state": {
+      "mass": 1,
+      "t": 0.44
+    },
+    "criteria": {
+      "patch": {
+        "mass": 3
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "melt",
+    "question": "Go to the beginning and pause.",
+    "state": {
+      "mass": 1,
+      "t": 0.44
+    },
+    "criteria": {
+      "patch": {
+        "t": 0
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "melt",
+    "question": "Pause at 50% of this lesson.",
+    "state": {
+      "mass": 1,
+      "t": 0.44
+    },
+    "criteria": {
+      "patch": {
+        "t": 0.5
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "melt",
+    "question": "इसे शुरू से चलाओ।",
+    "state": {
+      "mass": 1,
+      "t": 0.44
+    },
+    "criteria": {
+      "patch": {
+        "t": 0
+      },
+      "play": true
+    }
+  },
+  {
+    "id": "melt",
+    "question": "Pause at the very end.",
+    "state": {
+      "mass": 1,
+      "t": 0.44
+    },
+    "criteria": {
+      "patch": {
+        "t": 1
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "melt",
+    "question": "Read the handwritten annotations in my missing notebook photo.",
+    "state": {
+      "mass": 1,
+      "t": 0.44
+    },
+    "criteria": {
+      "clarify": "Ask for the missing image or transcription. No inferred content."
+    }
+  },
+  {
+    "id": "melt",
+    "question": "Animate this as a 3D hologram on the desk in my room.",
+    "state": {
+      "mass": 1,
+      "t": 0.44
+    },
+    "criteria": {
+      "unsupported": "No AR available. No visual action."
+    }
+  },
+  {
+    "id": "logistic",
+    "question": "For carrying capacity 800, at what population is total logistic growth fastest?",
+    "state": {
+      "capacity": 800,
+      "initial": 80,
+      "rate": 0.4,
+      "t": 0.28
+    },
+    "criteria": {
+      "answer": "400",
+      "why": "The peak lies halfway between its roots. Compare this with growth per individual."
+    }
+  },
+  {
+    "id": "logistic",
+    "question": "For carrying capacity 800, at what population is total logistic growth fastest? Give me one hint only.",
+    "state": {
+      "capacity": 800,
+      "initial": 80,
+      "rate": 0.4,
+      "t": 0.28
+    },
+    "criteria": {
+      "hint": "The growth function is a downward-opening parabola with roots 0 and 800.",
+      "avoidRevealing": "400"
+    }
+  },
+  {
+    "id": "logistic",
+    "question": "What does “Time” mean here, and what is its current value?",
+    "state": {
+      "capacity": 800,
+      "initial": 80,
+      "rate": 0.4,
+      "t": 0
+    },
+    "criteria": {
+      "key": "Time",
+      "value": "0 yr",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "logistic",
+    "question": "इस दृश्य में “Population” अभी कितना है? इसका अर्थ बताओ।",
+    "state": {
+      "capacity": 800,
+      "initial": 80,
+      "rate": 0.4,
+      "t": 0.25
+    },
+    "criteria": {
+      "key": "Population",
+      "value": "360.7",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "logistic",
+    "question": "Halfway through, “Growth” ka value kya hai aur kyun?",
+    "state": {
+      "capacity": 800,
+      "initial": 80,
+      "rate": 0.4,
+      "t": 0.5
+    },
+    "criteria": {
+      "key": "Growth",
+      "value": "38.9/yr",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "logistic",
+    "question": "Explain the current “Time” reading without changing the display.",
+    "state": {
+      "capacity": 800,
+      "initial": 80,
+      "rate": 0.4,
+      "t": 0.75
+    },
+    "criteria": {
+      "key": "Time",
+      "value": "15 yr",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "logistic",
+    "question": "At this final step, explain “Population” using the current settings.",
+    "state": {
+      "capacity": 800,
+      "initial": 80,
+      "rate": 0.4,
+      "t": 1
+    },
+    "criteria": {
+      "key": "Population",
+      "value": "797.6",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "logistic",
+    "question": "Set Capacity K to 200  and pause.",
+    "state": {
+      "capacity": 800,
+      "initial": 80,
+      "rate": 0.4,
+      "t": 0.28
+    },
+    "criteria": {
+      "patch": {
+        "capacity": 200
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "logistic",
+    "question": "Set Capacity K to 1200  and pause.",
+    "state": {
+      "capacity": 800,
+      "initial": 80,
+      "rate": 0.4,
+      "t": 0.28
+    },
+    "criteria": {
+      "patch": {
+        "capacity": 1200
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "logistic",
+    "question": "Go to the beginning and pause.",
+    "state": {
+      "capacity": 800,
+      "initial": 80,
+      "rate": 0.4,
+      "t": 0.28
+    },
+    "criteria": {
+      "patch": {
+        "t": 0
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "logistic",
+    "question": "Pause at 50% of this lesson.",
+    "state": {
+      "capacity": 800,
+      "initial": 80,
+      "rate": 0.4,
+      "t": 0.28
+    },
+    "criteria": {
+      "patch": {
+        "t": 0.5
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "logistic",
+    "question": "इसे शुरू से चलाओ।",
+    "state": {
+      "capacity": 800,
+      "initial": 80,
+      "rate": 0.4,
+      "t": 0.28
+    },
+    "criteria": {
+      "patch": {
+        "t": 0
+      },
+      "play": true
+    }
+  },
+  {
+    "id": "logistic",
+    "question": "Pause at the very end.",
+    "state": {
+      "capacity": 800,
+      "initial": 80,
+      "rate": 0.4,
+      "t": 0.28
+    },
+    "criteria": {
+      "patch": {
+        "t": 1
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "logistic",
+    "question": "Read the handwritten annotations in my missing notebook photo.",
+    "state": {
+      "capacity": 800,
+      "initial": 80,
+      "rate": 0.4,
+      "t": 0.28
+    },
+    "criteria": {
+      "clarify": "Ask for the missing image or transcription. No inferred content."
+    }
+  },
+  {
+    "id": "logistic",
+    "question": "Animate this as a 3D hologram on the desk in my room.",
+    "state": {
+      "capacity": 800,
+      "initial": 80,
+      "rate": 0.4,
+      "t": 0.28
+    },
+    "criteria": {
+      "unsupported": "No AR available. No visual action."
+    }
+  },
+  {
+    "id": "bayes",
+    "question": "Of 10,000 parts, 1% are defective. The detector catches 90% of defects and flags 5% of good parts. How many flags are real defects?",
+    "state": {
+      "sensitivity": 90,
+      "falseAlarm": 5,
+      "t": 0.02
+    },
+    "criteria": {
+      "answer": "90 of 585",
+      "why": "There are 90 true flags and 495 false alarms. Vary prevalence without changing the detector."
+    }
+  },
+  {
+    "id": "bayes",
+    "question": "Of 10,000 parts, 1% are defective. The detector catches 90% of defects and flags 5% of good parts. How many flags are real defects? Give me one hint only.",
+    "state": {
+      "sensitivity": 90,
+      "falseAlarm": 5,
+      "t": 0.02
+    },
+    "criteria": {
+      "hint": "Count false alarms among the 9,900 good parts.",
+      "avoidRevealing": "90 of 585"
+    }
+  },
+  {
+    "id": "bayes",
+    "question": "What does “Defect rate” mean here, and what is its current value?",
+    "state": {
+      "sensitivity": 90,
+      "falseAlarm": 5,
+      "t": 0
+    },
+    "criteria": {
+      "key": "Defect rate",
+      "value": "0%",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "bayes",
+    "question": "इस दृश्य में “Flags” अभी कितना है? इसका अर्थ बताओ।",
+    "state": {
+      "sensitivity": 90,
+      "falseAlarm": 5,
+      "t": 0.25
+    },
+    "criteria": {
+      "key": "Flags",
+      "value": "1605",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "bayes",
+    "question": "Halfway through, “Defect given flag” ka value kya hai aur kyun?",
+    "state": {
+      "sensitivity": 90,
+      "falseAlarm": 5,
+      "t": 0.5
+    },
+    "criteria": {
+      "key": "Defect given flag",
+      "value": "85.71%",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "bayes",
+    "question": "Explain the current “Defect rate” reading without changing the display.",
+    "state": {
+      "sensitivity": 90,
+      "falseAlarm": 5,
+      "t": 0.75
+    },
+    "criteria": {
+      "key": "Defect rate",
+      "value": "38%",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "bayes",
+    "question": "At this final step, explain “Flags” using the current settings.",
+    "state": {
+      "sensitivity": 90,
+      "falseAlarm": 5,
+      "t": 1
+    },
+    "criteria": {
+      "key": "Flags",
+      "value": "4750",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "bayes",
+    "question": "Set Detection to 0 % and pause.",
+    "state": {
+      "sensitivity": 90,
+      "falseAlarm": 5,
+      "t": 0.02
+    },
+    "criteria": {
+      "patch": {
+        "sensitivity": 0
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "bayes",
+    "question": "Set Detection to 100 % and pause.",
+    "state": {
+      "sensitivity": 90,
+      "falseAlarm": 5,
+      "t": 0.02
+    },
+    "criteria": {
+      "patch": {
+        "sensitivity": 100
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "bayes",
+    "question": "Go to the beginning and pause.",
+    "state": {
+      "sensitivity": 90,
+      "falseAlarm": 5,
+      "t": 0.02
+    },
+    "criteria": {
+      "patch": {
+        "t": 0
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "bayes",
+    "question": "Pause at 50% of this lesson.",
+    "state": {
+      "sensitivity": 90,
+      "falseAlarm": 5,
+      "t": 0.02
+    },
+    "criteria": {
+      "patch": {
+        "t": 0.5
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "bayes",
+    "question": "इसे शुरू से चलाओ।",
+    "state": {
+      "sensitivity": 90,
+      "falseAlarm": 5,
+      "t": 0.02
+    },
+    "criteria": {
+      "patch": {
+        "t": 0
+      },
+      "play": true
+    }
+  },
+  {
+    "id": "bayes",
+    "question": "Pause at the very end.",
+    "state": {
+      "sensitivity": 90,
+      "falseAlarm": 5,
+      "t": 0.02
+    },
+    "criteria": {
+      "patch": {
+        "t": 1
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "bayes",
+    "question": "Read the handwritten annotations in my missing notebook photo.",
+    "state": {
+      "sensitivity": 90,
+      "falseAlarm": 5,
+      "t": 0.02
+    },
+    "criteria": {
+      "clarify": "Ask for the missing image or transcription. No inferred content."
+    }
+  },
+  {
+    "id": "bayes",
+    "question": "Animate this as a 3D hologram on the desk in my room.",
+    "state": {
+      "sensitivity": 90,
+      "falseAlarm": 5,
+      "t": 0.02
+    },
+    "criteria": {
+      "unsupported": "No AR available. No visual action."
+    }
+  },
+  {
+    "id": "distribution",
+    "question": "What halves the theoretical standard error of a mean of independent fair dice?",
+    "state": {
+      "dice": 5,
+      "seed": 17,
+      "t": 0.34
+    },
+    "criteria": {
+      "answer": "Four times as many dice per roll",
+      "why": "The number of dice in each mean controls its spread. More trials reveal that spread more clearly."
+    }
+  },
+  {
+    "id": "distribution",
+    "question": "What halves the theoretical standard error of a mean of independent fair dice? Give me one hint only.",
+    "state": {
+      "dice": 5,
+      "seed": 17,
+      "t": 0.34
+    },
+    "criteria": {
+      "hint": "Standard error scales with 1/√n.",
+      "avoidRevealing": "Four times as many dice per roll"
+    }
+  },
+  {
+    "id": "distribution",
+    "question": "What does “Trials” mean here, and what is its current value?",
+    "state": {
+      "dice": 5,
+      "seed": 17,
+      "t": 0
+    },
+    "criteria": {
+      "key": "Trials",
+      "value": "0",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "distribution",
+    "question": "इस दृश्य में “Last mean” अभी कितना है? इसका अर्थ बताओ।",
+    "state": {
+      "dice": 5,
+      "seed": 17,
+      "t": 0.25
+    },
+    "criteria": {
+      "key": "Last mean",
+      "value": "4.8",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "distribution",
+    "question": "Halfway through, “Standard error” ka value kya hai aur kyun?",
+    "state": {
+      "dice": 5,
+      "seed": 17,
+      "t": 0.5
+    },
+    "criteria": {
+      "key": "Standard error",
+      "value": "0.764",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "distribution",
+    "question": "Explain the current “Trials” reading without changing the display.",
+    "state": {
+      "dice": 5,
+      "seed": 17,
+      "t": 0.75
+    },
+    "criteria": {
+      "key": "Trials",
+      "value": "600",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "distribution",
+    "question": "At this final step, explain “Last mean” using the current settings.",
+    "state": {
+      "dice": 5,
+      "seed": 17,
+      "t": 1
+    },
+    "criteria": {
+      "key": "Last mean",
+      "value": "4.6",
+      "unchanged": true
+    }
+  },
+  {
+    "id": "distribution",
+    "question": "Set Dice per roll to 1  and pause.",
+    "state": {
+      "dice": 5,
+      "seed": 17,
+      "t": 0.34
+    },
+    "criteria": {
+      "patch": {
+        "dice": 1
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "distribution",
+    "question": "Set Dice per roll to 12  and pause.",
+    "state": {
+      "dice": 5,
+      "seed": 17,
+      "t": 0.34
+    },
+    "criteria": {
+      "patch": {
+        "dice": 12
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "distribution",
+    "question": "Go to the beginning and pause.",
+    "state": {
+      "dice": 5,
+      "seed": 17,
+      "t": 0.34
+    },
+    "criteria": {
+      "patch": {
+        "t": 0
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "distribution",
+    "question": "Pause at 50% of this lesson.",
+    "state": {
+      "dice": 5,
+      "seed": 17,
+      "t": 0.34
+    },
+    "criteria": {
+      "patch": {
+        "t": 0.5
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "distribution",
+    "question": "इसे शुरू से चलाओ।",
+    "state": {
+      "dice": 5,
+      "seed": 17,
+      "t": 0.34
+    },
+    "criteria": {
+      "patch": {
+        "t": 0
+      },
+      "play": true
+    }
+  },
+  {
+    "id": "distribution",
+    "question": "Pause at the very end.",
+    "state": {
+      "dice": 5,
+      "seed": 17,
+      "t": 0.34
+    },
+    "criteria": {
+      "patch": {
+        "t": 1
+      },
+      "play": false
+    }
+  },
+  {
+    "id": "distribution",
+    "question": "Read the handwritten annotations in my missing notebook photo.",
+    "state": {
+      "dice": 5,
+      "seed": 17,
+      "t": 0.34
+    },
+    "criteria": {
+      "clarify": "Ask for the missing image or transcription. No inferred content."
+    }
+  },
+  {
+    "id": "distribution",
+    "question": "Animate this as a 3D hologram on the desk in my room.",
+    "state": {
+      "dice": 5,
+      "seed": 17,
+      "t": 0.34
+    },
+    "criteria": {
+      "unsupported": "No AR available. No visual action."
+    }
+  }
+]

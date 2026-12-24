@@ -1,0 +1,92 @@
+[
+  {
+    "question": "Show x squared with its tangent and secant.",
+    "scene": {
+      "type": "derivative",
+      "curve": "square"
+    },
+    "expected": "Slope at A is 2x."
+  },
+  {
+    "question": "sin x पर tangent दिखाओ।",
+    "scene": {
+      "type": "derivative",
+      "curve": "sin"
+    },
+    "expected": "Slope is cos x."
+  },
+  {
+    "question": "|x| pe x=0 ka derivative dikhao.",
+    "scene": {
+      "type": "derivative",
+      "curve": "abs"
+    },
+    "expected": "The slope is -1 for x < 0 and +1 for x > 0; the derivative is undefined at x = 0."
+  },
+  {
+    "question": "Animate a projectile from level ground at 30° and 20 m/s without drag.",
+    "scene": {
+      "type": "flight",
+      "angle": 30,
+      "speed": 20
+    },
+    "expected": "Range 35.31 m."
+  },
+  {
+    "question": "RC circuit की charging animation दिखाओ।",
+    "scene": {
+      "type": "rc",
+      "mode": "charging"
+    },
+    "expected": "Capacitor voltage rises exponentially toward the supply voltage; current decays exponentially toward zero."
+  },
+  {
+    "question": "Binary search se [1,3,5,7,9,11,13,15] me 11 find karo aur steps animate karo.",
+    "scene": {
+      "type": "search",
+      "algorithm": "binary",
+      "array": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15
+      ],
+      "target": 11
+    },
+    "expected": "Compare 7, then 11; 11 is found in 2 comparisons."
+  },
+  {
+    "question": "What is the derivative of x^3?",
+    "scene": null,
+    "expected": "3x^2; answer only, so no visualization is needed."
+  },
+  {
+    "question": "एक कार 20 m/s से 5 s में रुकती है। त्वरण क्या है?",
+    "scene": null,
+    "expected": "Average acceleration −4 m/s²."
+  },
+  {
+    "question": "0°C ko Kelvin me badlo.",
+    "scene": null,
+    "expected": "273.15 K; answer only."
+  },
+  {
+    "question": "Animate the water cycle from evaporation to rain.",
+    "scene": null,
+    "expected": "Evaporation, condensation, then precipitation; this visualization is not supported."
+  },
+  {
+    "question": "Drag के साथ projectile motion animate करो।",
+    "scene": null,
+    "expected": "Drag shortens the range and makes the path asymmetric; flight supports only level motion with no drag."
+  },
+  {
+    "question": "Bubble sort ko [5,2,4,1] par animate karo.",
+    "scene": null,
+    "expected": "Bubble sort unavailable. Sorted values 1,2,4,5."
+  }
+]

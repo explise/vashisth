@@ -1,0 +1,1 @@
+Create lab/models/orbit.mjs and lab/tests/orbit.test.mjs. Export derive({a,e,phase}) a 1..10 e 0..0.8 phase fraction of orbital period 0..1. Solve Kepler equation with bounded iterations. Return {x,y,E} relative to focus with eccentric anomaly E radians. Test peri/apoapsis, circle, E-e*sin(E)=2π*phase tolerance 1e-9 and invalid inputs.

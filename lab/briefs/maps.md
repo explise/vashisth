@@ -1,0 +1,1 @@
+Create lab/models/maps.mjs and lab/tests/maps.test.mjs. Export derive({latitudeDeg}) -75..75. Return {mercatorAreaScale,equalAreaScale} local infinitesimal area scale on spherical Mercator sec²(latitude) and cylindrical equal-area 1. Test equator, ±60°, cap. Do not apply point scale to large regions.

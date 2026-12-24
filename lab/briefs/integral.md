@@ -1,0 +1,1 @@
+Create lab/models/integral.mjs and lab/tests/integral.test.mjs. Export derive({curve,a,b,n,method}) on square and sin (radians), -6<=a<b<=6, integer n 1..128, method left/right/mid. Return {rectangles:[{x0,x1,height}],sum,exact}. Signed area. Test x² on [0,1] n=4 left .21875 right .46875 exact 1/3, cancellation on sine, bad ranges.

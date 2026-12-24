@@ -1,0 +1,1 @@
+Create lab/models/flight.mjs and lab/tests/flight.test.mjs only. Export derive({speed,angleDeg,g,time}) in SI, finite numbers speed 1..60, angleDeg 1..89, g 1..25, time >=0. Level ground, no drag. Return {x,y,vx,vy,ay,duration,apexTime,range} at time clamped to flight. Test initial/apex/after landing, complementary angles, invalid inputs. Use node:test.

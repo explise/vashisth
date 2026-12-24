@@ -1,0 +1,1 @@
+Create lab/models/breath.mjs and lab/tests/breath.test.mjs. Export derive({phase}) in 0..1 cycle. Idealized quiet breath volume normalized 1..2 using cosine, relative flow derivative per cycle, diaphragm displacement positive downward tracking volume. Return {volume,flow,down}. Test extrema and flow sign, positive minimum, cycle closure. No patient data or clinical claims.

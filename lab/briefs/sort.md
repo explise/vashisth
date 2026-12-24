@@ -1,0 +1,1 @@
+Create lab/models/sort.mjs and lab/tests/sort.test.mjs. Export trace({values}) 0..32 finite numbers. Stable insertion sort, output initial and after each insertion {order,prefixLength,comparisons}, order is original indices. Verify sorted prefixes, permutations, stable duplicates, empty and singleton.

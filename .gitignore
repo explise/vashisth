@@ -1,0 +1,29 @@
+# Local data and credentials
+.env*
+*.key
+*.pem
+*.log
+*.sqlite*
+.aws/
+.codex/
+.agents/
+.hallmark/
+__pycache__/
+*.pyc
+node_modules/
+lab/proposals/
+# Generated responses
+studio/tests/*-results.json
+studio/tests/stem-before-review.json
+lab/undergraduate/*.jsonl
+# Original standalone prototype (retained locally)
+/index.html
+/app.js
+/style.css
+/server.py
+/smoke.py
+/test_server.py
+# Historical scripts require the retired prototype and local response logs
+lab/undergraduate/*.py
+lab/undergraduate/README.md
+lab/undergraduate/review.tsv

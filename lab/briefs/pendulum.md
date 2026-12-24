@@ -1,0 +1,1 @@
+Create lab/models/pendulum.mjs and lab/tests/pendulum.test.mjs. Export derive({length,mass,angleDeg,g,time}) length .1..5m mass .1..10kg angle ±10° gravity 1..25 time 0..120s. Small-angle release from rest. Return {period,thetaRad,x,y} relative to pivot with y down. Test length quadrupled doubles period, mass independence, constant string length, invalid angles.

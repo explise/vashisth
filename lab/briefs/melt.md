@@ -1,0 +1,1 @@
+Create lab/models/melt.mjs and lab/tests/melt.test.mjs. Export derive({energy}) energy in kJ per kg 0..375.8 starting with pure ice at 0°C at 1 atm. Illustrative constant latent heat 334 and liquid specific heat 4.18. Return {ice,liquid,tempC} fractions and temperature. Test half melt, endpoints, fraction sum, plateau, liquid warming and bad inputs.
