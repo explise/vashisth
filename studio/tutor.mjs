@@ -7,6 +7,9 @@ import {
   parseDerivativePrompt, polyCheck, canonicalPolyReply,
   verifyQuestion, evidenceFor, checkDetails
 } from './verification.mjs';
+import {detectAmbiguity,parseExplicitSpeed,resolveClarification} from './clarify.mjs';
+import {validActiveAttempt,shouldAttachAttempt,formatActiveAttempt} from './active-attempt.mjs';
+import {isHintRequest,requestedHintStage,guardHintDraft,hintLadders} from './hints.mjs';
 import {observe} from './observations.mjs';
 import { action,apply,record,schema } from './core.mjs';
 import { lessons,lookup } from './catalog.mjs';
@@ -43,8 +46,30 @@ export function requestData(data){
     if(!record(pair)||typeof pair.question!=='string'||typeof pair.reply!=='string')throw Error('Invalid conversation');
     return {question:pair.question.slice(0,500),reply:pair.reply.slice(0,900)};
   });
+  let clarification=null;
+  if(data.clarification!==undefined&&data.clarification!==null){
+    const c=data.clarification;
+    if(!record(c)||c.kind!=='clarify-speed'||c.target!=='speed'||
+       typeof c.question!=='string'||c.question.length>300||typeof c.lessonId!=='string'||
+       typeof c.originalQuestion!=='string'||c.originalQuestion.length>200||
+       !Array.isArray(c.options)||c.options.length>3||
+       !(c.factor===2))throw Error('Invalid clarification');
+    clarification={kind:'clarify-speed',target:'speed',factor:2,
+      question:c.question.slice(0,300),lessonId:c.lessonId.slice(0,40),
+      originalQuestion:c.originalQuestion.slice(0,200),
+      options:c.options.map(o=>{
+        if(!record(o)||typeof o.id!=='string'||typeof o.label!=='string'||
+           !['launch','playback','cancel'].includes(o.id))throw Error('Invalid clarification option');
+        return {id:o.id,label:o.label.slice(0,80)};
+      })};
+  }
+  let attempt=null;
+  if(data.attempt!==undefined&&data.attempt!==null){
+    attempt=validActiveAttempt(data.attempt);
+    if(!attempt)throw Error('Invalid active attempt');
+  }
   const result={id:scene.id,state,question:data.question,revision:data.revision,history};
-  return {...result,playback:context(data.frame,result)};
+  return {...result,playback:context(data.frame,result),clarification,attempt};
 }
 function resolve(data,plan){
   const speed=data.playback?.speed??1;
@@ -96,10 +121,37 @@ function flightControls(id,question){
   const [angle,speed,percent]=fields;
   return {mode:'simulate',scene:'flight',patch:{angle,t:percent/100},speed,play:false};
 }
+function finishReply(reply,question,id,input){
+  let text=groundedReply(reply,input);
+  if(isHintRequest(question)&&hintLadders[id]){
+    const guarded=guardHintDraft(text,{lessonId:id,stage:requestedHintStage(question)});
+    text=guarded.reply;
+  }
+  return text.slice(0,4400);
+}
 export async function teach(data,complete,confirm){
   const {id,state,history,question,revision}=data;
   const tree=branchRotation(question,history.at(-1));
   if(tree)return {...tree,revision,command:null,evidence:'',checks:[]};
+  if(data.clarification){
+    const resolved=resolveClarification(data.clarification,question,{lessonId:id,state,speed:data.playback?.speed??1});
+    if(resolved.clarify)
+      return {revision,mode:'clarify',command:null,reply:resolved.message,clarification:{...data.clarification},evidence:'',checks:[]};
+    if(resolved.resolved&&!resolved.discarded){
+      if(resolved.cancelled)
+        return {revision,mode:'answer',command:null,reply:'Cancelled. Nothing changed.',clarification:null,evidence:'',checks:[]};
+      const command=resolve(data,resolved.plan);
+      const displayed=command&&confirm?await confirm(command):null;
+      const reply=resolved.target==='launch'
+        ?`Launch speed set to ${resolved.value} m/s.`
+        :`Playback rate set to ${resolved.value}×.`;
+      return {revision,mode:resolved.plan.mode==='transport'?'simulate':resolved.plan.mode,command,reply,
+        clarification:null,evidence:'',checks:[],displayed:!!displayed};
+    }
+  }
+  const ambiguous=detectAmbiguity(question,id,state);
+  if(ambiguous)
+    return {revision,mode:'clarify',command:null,reply:ambiguous.question,clarification:{...ambiguous},evidence:'',checks:[]};
   let plan,command=null;
   const query={active:id,question,currentValues:state,playback:data.playback,lastTurn:history.at(-1)};
   const mathPlot=/\b(point [ab]|secant|tangent|gap|derivative)\b/i.test(question)&&/\b(sin|cos|sine|cosine|square|cube|parabola)\b/i.test(question);
@@ -141,12 +193,21 @@ You are checking a draft before a student sees it. Speak to the original student
       const grounded=local.kind==='rc'?groundRcReply(answer.reply,local):groundEulerReply(answer.reply,local);
       const evidence=local.hintOnly?'':evidenceFor(local);
       return {revision,mode:'answer',command:null,
-        reply:groundedReply(grounded.reply.trim(),input).slice(0,4400),
+        reply:finishReply(grounded.reply.trim(),question,id,input),
         evidence, checks:local.hintOnly?[]:[checkDetails(local)].filter(Boolean)};
     }
   }
 
-  const raw=flightControls(id,question)??await complete(instructions,query,220);
+  let raw=flightControls(id,question);
+  if(!raw){
+    const explicit=parseExplicitSpeed(question,id,state);
+    if(explicit){
+      if(explicit.status==='clarify')
+        return {revision,mode:'clarify',command:null,reply:explicit.message,evidence:'',checks:[]};
+      raw=explicit.plan;
+    }
+  }
+  if(!raw)raw=await complete(instructions,query,220);
   try{
     plan=raw;
     command=resolve(data,plan);
@@ -179,6 +240,7 @@ You are checking a draft before a student sees it. Speak to the original student
   }
   const displayed=command&&confirm?await confirm(command):null;
   const input={question,history,task:modes[mode]};
+  if(data.attempt&&shouldAttachAttempt(question))input.activeAttempt=formatActiveAttempt(data.attempt);
   if(mode==='inspect'||command){
     const snapshot=displayed||command||{id,state};
     const scene=lookup(snapshot.id);
@@ -201,6 +263,6 @@ You are checking a draft before a student sees it. Speak to the original student
     reply=grounded.reply;
   }
   const evidence=check?evidenceFor(check):'';
-  return {revision,mode,command,reply:groundedReply(reply,input).slice(0,4400),evidence,
+  return {revision,mode,command,reply:finishReply(reply,question,id,input),evidence,
     checks:check?[checkDetails(check)].filter(Boolean):[]};
 }

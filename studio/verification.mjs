@@ -348,6 +348,8 @@ export function verifyQuestion(question, lessonId, priorCheck = null){
   const text = String(question ?? '');
   if(/\b(?:just|only)\s+(?:a\s+)?hint\b|hint[- ]only|without\s+(?:giving|revealing|showing)\s+(?:the\s+)?answer/i.test(text))
     return null;
+  if(/\bhint\b|संकेत|हिंट/i.test(text)&&!/\b(?:explain|explanation|solution|worked)\b/i.test(text))
+    return null;
   const wants = wantsCounts(text);
   if(wants && !priorCheck)return {kind:'counts-pending'};
   if(!priorCheck){

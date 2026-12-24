@@ -138,6 +138,26 @@ body.focus aside,[hidden]{display:none!important}
 .check dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 10px;margin:8px 0 2px}
 .check dt{color:var(--dim)}
 .check dd{margin:0;overflow-wrap:anywhere;color:var(--ink)}
+#exercise input:not([type=range]),#exercise textarea{background:var(--inset);border:1px solid var(--edge);border-radius:8px;padding:8px 10px;color:var(--ink);width:100%;min-height:38px}
+#exercise button{margin-top:8px}
+#exercise h4{font-size:15px;margin:12px 0 4px;font-weight:600;color:var(--ink)}
+#exercise details{margin-top:12px;border-top:1px solid var(--line);padding-top:8px;font-size:14px}
+#exercise summary{cursor:pointer;color:var(--mint);font-weight:600}
+.followup{border-left:2px solid var(--gold);padding-left:12px;margin-top:8px}
+.followup-options,.clarify-options,.hint-controls,.derivative-controls,.practice-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.followup-option,.clarify-option,.concept-button,.concept-back,.hint-controls button,.derivative-controls button,.practice-actions button,.revision button{border:1px solid var(--line);background:var(--inset);font-size:13px;min-height:34px;padding:6px 10px}
+.followup-option[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+.followup-feedback,.derivative-feedback,.hint-box,.reasoning-error,.revision-status,.derivative-evidence{font-size:14px;color:var(--dim);min-height:1.2em}
+.derivative-feedback,.reasoning-error{color:var(--mint)}
+.revision-list{white-space:pre-wrap;font-size:13px;color:var(--dim);margin-top:6px}
+.concept-map{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.concept-button[aria-pressed=true]{border-color:var(--mint);color:var(--mint)}
+#exercise .reasoning-input{margin:6px 0}
+#exercise .fresh-case{border-color:var(--gold)}
+@media(max-width:880px){
+ #exercise{padding:16px}
+ .followup-options,.clarify-options,.hint-controls,.derivative-controls,.practice-actions{gap:6px}
+}
 #live{margin-left:auto;font-size:13px;color:var(--dim);white-space:nowrap}
 #live.running{color:var(--mint)}
 @media(max-width:1150px){nav{gap:10px;padding-inline:14px}#live{font-size:12px}}

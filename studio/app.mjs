@@ -5,6 +5,15 @@ import {shortcut,transport} from './playback.mjs';
 import {summarize} from './summary.mjs';
 import {renderTransfer} from './transfer.mjs';
 import {checks} from './practice.mjs';
+import {capacitorWrongFeedback,resolveCapacitorFollowup} from './capacitor-tutor.mjs';
+import {createHintFlow} from './hints.mjs';
+import {createReasoningCheck,FRESH_CASE} from './reasoning-check.mjs';
+import {attachAttemptToPayload,createActiveAttempt,shouldAttachAttempt} from './active-attempt.mjs';
+import {createPracticeStore} from './practice-store.mjs';
+import {selectNextDerivative,gradeDerivative,findItem} from './derivative-bank.mjs';
+import {createEvidenceLedger} from './evidence.mjs';
+import {recommendNext,skipRecommendation} from './recommend.mjs';
+import {prerequisitePath,concepts} from './concepts.mjs';
 
 const $=q=>document.querySelector(q);
 function create(tag,text,cls=''){
@@ -15,7 +24,11 @@ const canvas=$('canvas'),g=graphics(canvas),input=$('textarea'),thread=$('#threa
 const dialog=$('dialog'),filter=$('#filter'),time=$('#time'),play=$('#play');
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
 let scene,state,frame=0,revision=0,pending=null,pairs=[],gesture=null,bindings=[];
-let undoButton,previous;
+let undoButton,previous,activeAttempt=null,pendingClarify=null,practiceHintStage=0,derivativeFieldValue='';
+const practiceStore=createPracticeStore();
+const derivativeEvidence=createEvidenceLedger();
+const derivativeSolved=[];
+let derivativeSkill='limiting-slope',derivativePrevSkill=null;
 function announce(event){
  $('#summary').textContent=summarize(scene,state,previous,event);
  previous={...state};
@@ -237,10 +250,157 @@ function tab(quiz){
 }
 $('#ask').onclick=()=>tab(false);
 $('#quiz').onclick=()=>{interrupt();draw();publish('practice');tab(true)};
+function renderRevisionControls(panel){
+ const details=document.createElement('details');details.className='revision';
+ details.append(create('summary','Practice record and privacy'));
+ const status=create('p','','revision-status');
+ const keep=create('button','I understand — keep on this device');keep.type='button';
+ const erase=create('button','Erase practice record');erase.type='button';
+ const listWrap=create('div','','revision-list');
+ const refresh=()=>{
+   const rows=practiceStore.review();
+   listWrap.textContent=rows.length?rows.slice(0,20).map(r=>`${r.conceptId} · ${r.itemId} · ${r.outcome} · day ${r.day}`).join('\n'):'No saved practice records.';
+   status.textContent=(practiceStore.optedIn()?'Kept on this device for this browser. ':'Tab-only by default. ')+practiceStore.disclosure;
+ };
+ keep.onclick=()=>{const result=practiceStore.optIn();if(!result.ok)status.textContent=result.reason;refresh();};
+ erase.onclick=()=>{const result=practiceStore.erase();refresh();status.textContent=result.note||'Practice record erased.';};
+ details.append(status,keep,erase,listWrap);
+ refresh();panel.append(details);
+}
+function renderHintControls(panel){
+ if(!['rc','search'].includes(scene.id))return;
+ const details=document.createElement('details');details.className='hints';
+ details.append(create('summary','Need a hint or an explanation?'));
+ const box=create('p','Choose Hint when you want one guiding question.','hint-box');box.setAttribute('role','status');
+ const row=create('div','','hint-controls');
+ const flow=createHintFlow({lessonId:scene.id,onStageChange:s=>{practiceHintStage=s;if(activeAttempt)activeAttempt={...activeAttempt,hintStage:Math.min(2,s)};}});
+ const add=(label,fn)=>{const b=create('button',label);b.type='button';b.onclick=fn;row.append(b);};
+ add('Hint',()=>{const r=flow.next();box.textContent=r.blocked?r.reason:r.hint?r.hint.text:r.message;});
+ add('Another hint',()=>{const r=flow.next();box.textContent=r.blocked?r.reason:r.hint?r.hint.text:r.message;});
+ add('Explain',()=>{const r=flow.explain();box.textContent=r.blocked?r.reason:r.text;});
+ add('Back to problem',()=>{flow.backToProblem();box.textContent='Back at the practice question.';});
+ add('Cancel guidance',()=>{flow.cancel();box.textContent='Guidance closed.';});
+ details.append(row,box);panel.append(details);
+}
+function renderReasoningCheck(panel,back){
+ const check=createReasoningCheck();
+ let lastNumber='',lastReason='';
+ function showNumber(error=''){
+   panel.replaceChildren();
+   const root=create('div','','reasoning-check');
+   root.append(create('h3','Fresh case'),create('p',check.question));
+   const field=create('input','','reasoning-input');field.setAttribute('aria-label','Filled percent');field.inputMode='decimal';field.autocomplete='off';field.value=lastNumber;
+   const submit=create('button','Lock answer','primary');submit.type='button';
+   const msg=create('p',error,'reasoning-error');msg.setAttribute('role','status');
+   submit.onclick=()=>{const r=check.submitNumber(field.value);if(r.error){msg.textContent=r.error;return;}lastNumber=field.value;showReason();};
+   root.append(field,submit,msg);panel.append(root);
+ }
+ function showReason(error=''){
+   panel.replaceChildren();
+   const root=create('div','','reasoning-check');
+   root.append(create('h3','Fresh case'),create('p','Answer locked (not yet judged). '+FRESH_CASE.whyPrompt));
+   const field=create('textarea','','reasoning-input');field.setAttribute('aria-label','Your reason');field.rows=2;field.value=lastReason;
+   const submit=create('button','Submit reason','primary');submit.type='button';
+   const skip=create('button','Skip','');skip.type='button';
+   const msg=create('p',error,'reasoning-error');msg.setAttribute('role','status');
+   submit.onclick=()=>{
+     const r=check.submitReason(field.value);
+     if(r.needsClarification){msg.textContent=r.prompt;return;}
+     lastReason=field.value;showOutcome(r.feedback);
+   };
+   skip.onclick=()=>{const r=check.skip();showOutcome(r.feedback);};
+   root.append(field,submit,skip,msg);panel.append(root);
+ }
+ function showOutcome(feedback){
+   panel.replaceChildren();
+   const root=create('div','','reasoning-check');
+   root.append(create('h3','Fresh case result'),create('p',feedback.text),
+     create('p','Kept separate from regular practice and the projectile pilot.'));
+   const go=create('button','Back to practice','primary');go.type='button';go.onclick=back;
+   root.append(go);panel.append(root);
+ }
+ showNumber();
+}
+function renderDerivativePractice(panel){
+ const wrap=document.createElement('details');wrap.className='derivative-practice';
+ wrap.append(create('summary','Fresh derivative problems'));
+ const body=create('div','');wrap.append(body);
+ let item=null,hintUsed=false,feedback='',recommendation=null;
+ const loadItem=()=>{const picked=selectNextDerivative({skillId:derivativeSkill,solved:derivativeSolved});item=picked.item;feedback=picked.message||'';hintUsed=false;derivativeFieldValue='';};
+ loadItem();
+ const render=()=>{
+   body.replaceChildren();
+   const path=prerequisitePath('instantaneous-velocity');
+   const map=create('div','','concept-map');map.setAttribute('aria-label','Derivative prerequisite path');
+   for(const id of path){
+     const b=create('button',concepts[id].title+(derivativeSkill===id?' ✓':''),'concept-button');b.type='button';
+     b.setAttribute('aria-pressed',String(derivativeSkill===id));
+     b.onclick=()=>{if(derivativeSkill!==id){derivativePrevSkill=derivativeSkill;derivativeSkill=id;recommendation=null;loadItem();render();}};
+     map.append(b);
+   }
+   const back=create('button','Back','concept-back');back.type='button';back.disabled=!derivativePrevSkill;
+   back.onclick=()=>{if(derivativePrevSkill){const prev=derivativePrevSkill;derivativePrevSkill=derivativeSkill;derivativeSkill=prev;recommendation=null;loadItem();render();}};
+   map.append(back);body.append(map);
+   const status=derivativeEvidence.skill(derivativeSkill);
+   const summary=create('p',`Independent evidence (${concepts[derivativeSkill]?.title||derivativeSkill}): ${status.independentCount}/2 first-try successes · assisted ${status.assistedCount} · fresh misses ${status.misses} · ${status.status}`,'derivative-evidence');
+   const rule=document.createElement('details');rule.append(create('summary','How independent evidence is counted'),create('p',derivativeEvidence.rule));
+   body.append(summary,rule);
+   if(!item){
+     body.append(create('p','No reviewed unseen practice variant remains for this skill. Repeating a solved item cannot add independent credit.'));
+     return;
+   }
+   body.append(create('p',item.prompt));
+   const field=create('input','','derivative-answer');field.setAttribute('aria-label','Derivative answer'+(item.unit?' in '+item.unit:''));field.inputMode='decimal';field.autocomplete='off';field.value=derivativeFieldValue;
+   field.oninput=()=>{derivativeFieldValue=field.value;};
+   const submit=create('button','Check derivative','primary');submit.type='button';
+   const hint=create('button','Show hint');hint.type='button';
+   const skip=create('button','Skip');skip.type='button';
+   const fb=create('p',feedback,'derivative-feedback');fb.setAttribute('role','status');
+   hint.onclick=()=>{hintUsed=true;feedback='Hint: '+item.hint;render();};
+   skip.onclick=()=>{feedback=skipRecommendation(derivativeEvidence.attempts()).explanation;recommendation=null;render();};
+   submit.onclick=()=>{
+     const res=gradeDerivative(item,field.value);
+     if(!res.valid){feedback=res.message;render();return;}
+     derivativeEvidence.recordResponse({skillId:item.skillId,itemId:item.id,correct:res.correct,hintUsed});
+     if(res.correct){
+       if(!derivativeSolved.includes(item.id))derivativeSolved.push(item.id);
+       const rec=recommendNext({skillId:item.skillId,history:derivativeEvidence.attempts(),solved:derivativeSolved});
+       recommendation=rec;derivativeFieldValue='';
+       feedback='Correct. '+rec.explanation;
+     }else feedback=res.message;
+     render();
+   };
+   const row=create('div','','derivative-controls');row.append(field,submit,hint,skip);
+   body.append(row,fb);
+   if(recommendation){
+     const recItem=recommendation.item;
+     const go=create('button',recItem?'Next: '+recommendation.skillId:'Dismiss','primary');go.type='button';
+     go.onclick=()=>{
+       if(recItem){derivativePrevSkill=derivativeSkill;derivativeSkill=recommendation.skillId;item=findItem(recItem.id);recommendation=null;hintUsed=false;feedback='';derivativeFieldValue='';render();}
+       else{recommendation=null;render();}
+     };
+     body.append(go);
+   }
+ };
+ render();panel.append(wrap);
+}
 function practice(){
  const panel=$('#exercise'),[question,right,b,c,hint,why]=checks[scene.id];
- const feedback=create('p','Choose an answer to check your reasoning.');
+ practiceHintStage=0;derivativeFieldValue='';
+ const feedback=create('p','Choose an answer to check your reasoning.','practice-feedback');
  feedback.setAttribute('role','status');
+ const followupWrap=create('div','','followup');
+ const actions=create('div','','practice-actions');
+ const extraActions=create('div','','practice-extra');
+ const updateAttemptActions=()=>{
+   actions.replaceChildren();
+   if(!activeAttempt)return;
+   const askBtn=create('button','Ask Vashisth about this answer');askBtn.type='button';
+   askBtn.onclick=()=>{tab(false);input.value='Why was my answer wrong?';input.focus();pairs.push({question:'Switched to chat with my practice attempt.',reply:'Your attempt is ready to discuss. Ask why your answer was wrong.'});};
+   const clearBtn=create('button','Clear active attempt');clearBtn.type='button';
+   clearBtn.onclick=()=>{activeAttempt=null;updateAttemptActions();};
+   actions.append(askBtn,clearBtn);
+ };
  const options=[right,b,c],offset=(lessons.indexOf(scene)*7+1)%3;
  panel.replaceChildren(create('h3',question));
  for(let i=0;i<3;i++){
@@ -248,22 +408,60 @@ function practice(){
    const el=create('button',ans,'option');
    el.onclick=()=>{
      for(const btn of panel.querySelectorAll('.option'))btn.setAttribute('aria-pressed',btn===el);
-     feedback.textContent=ans===right?'Correct. '+why:'Try again. '+hint;
+     activeAttempt=createActiveAttempt({lessonId:scene.id,question,chosen:ans,hintStage:practiceHintStage});
      if(ans===right){
+       followupWrap.replaceChildren();
+       feedback.textContent='Correct. '+why;
        el.classList.add('right');
+       practiceStore.record({conceptId:scene.id,itemId:'practice-'+scene.id,outcome:practiceHintStage?'assisted':'independent',day:0});
        const next=create('button','Explore next lesson','primary');
        next.onclick=()=>load(lessons[(lessons.indexOf(scene)+1)%lessons.length]);
        for(const btn of panel.querySelectorAll('.option'))btn.disabled=true;
        renderTransfer(panel,scene);
        panel.append(next);
+     }else{
+       const fb=scene.id==='rc'?capacitorWrongFeedback(ans,why):{feedback:'Try again. '+hint};
+       feedback.textContent=fb.feedback;
+       practiceStore.record({conceptId:scene.id,itemId:'practice-'+scene.id,outcome:'missed',day:0});
+       followupWrap.replaceChildren();
+       if(scene.id==='rc'&&fb.kind==='followup'&&fb.options){
+         const fq=create('h4',fb.question,'followup-question');
+         const fopts=create('div','','followup-options');
+         const ffb=create('p','','followup-feedback');ffb.setAttribute('role','status');
+         for(const opt of fb.options){
+           const ob=create('button',opt.label,'followup-option');ob.type='button';
+           ob.onclick=()=>{
+             const res=resolveCapacitorFollowup(ans,opt.id);
+             for(const b of fopts.querySelectorAll('button'))b.setAttribute('aria-pressed',b===ob);
+             ffb.textContent=res.feedback;
+             if(res.retryLabel){
+               const retry=create('button',res.retryLabel,'followup-retry');retry.type='button';
+               retry.onclick=()=>followupWrap.replaceChildren();
+               ffb.append(' ',retry);
+             }
+           };
+           fopts.append(ob);
+         }
+         followupWrap.append(fq,fopts,ffb);
+       }
+       if(scene.id==='rc'&&!panel.querySelector('.fresh-case')){
+         const fresh=create('button','Try a fresh case (18% unfilled)','fresh-case');fresh.type='button';
+         fresh.onclick=()=>renderReasoningCheck(panel,()=>practice());
+         extraActions.append(fresh);
+       }
      }
+     updateAttemptActions();
    };
    panel.append(el);
  }
- panel.append(feedback);
+ panel.append(feedback,followupWrap,actions,extraActions);
+ renderHintControls(panel);
+ if(scene.id==='derivative')renderDerivativePractice(panel);
+ renderRevisionControls(panel);
 }
 function configure(lesson,snapshot){
  const switching=scene&&scene!==lesson;
+ if(switching){activeAttempt=null;pendingClarify=null;}
  previous=switching?null:state&&{...state};
  scene=lesson;state=snapshot;gesture=null;
  canvas.classList.toggle('horizontal-scrub',scene.id==='flight');
@@ -286,6 +484,7 @@ function configure(lesson,snapshot){
 }
 function load(lesson,event='open'){
  discardUndo();interrupt();pairs=[];thread.replaceChildren();input.value='';$('#speed').value='1';
+ activeAttempt=null;pendingClarify=null;practiceHintStage=0;
  configure(lesson,defaults(lesson));bubble(lesson.intro);publish(event);previous={...state};$('#summary').textContent='';
  window.scrollTo(0,0);
 }
@@ -362,8 +561,14 @@ async function ask(question){
    if(innerWidth<=880)window.scrollTo(0,0);
  }
  try{
+   const payload={question,id:scene.id,state,history:pairs.slice(-3),revision:token,frame:current};
+   const outgoing=attachAttemptToPayload(payload,activeAttempt,{assessment:false});
+   const clarifyRelevant=pendingClarify&&pendingClarify.lessonId===scene.id&&
+     (question.length<=100||/launch|playback|animation|speed|m\/s|cancel|never|radd|नहीं|रद्द|प्रक्षेपण|एनिमेशन|प्लेबैक|गति/i.test(question));
+   if(clarifyRelevant)outgoing.clarification=pendingClarify;
+   else if(pendingClarify&&pendingClarify.lessonId!==scene.id)pendingClarify=null;
    const res=await fetch('/ask',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/x-ndjson'},signal:controller.signal,
-     body:JSON.stringify({question,id:scene.id,state,history:pairs.slice(-3),revision:token,frame:current})});
+     body:JSON.stringify(outgoing)});
    let result;
    if(res.headers.get('content-type')?.includes('ndjson')){
      let buffer='';
@@ -389,10 +594,20 @@ async function ask(question){
    if(!res.ok||!result)throw Error(result?.error||'Could not reach Vashisth.');
    const {command,reply}=result;
    if(result.revision!==token)throw Error('The lesson changed. Ask again from this point.');
+   if(result.clarification)pendingClarify=result.clarification;else pendingClarify=null;
    if(command&&!pending.applied)commit(command);
    message.textContent=reply+(command?.play&&motion.matches?'\nPress Play or step through the scene.':'');
    if(result.evidence)el.append(create('div',result.evidence,'evidence'));
    if(Array.isArray(result.checks)&&result.checks.length)el.append(checkPanels(result.checks));
+   if(result.clarification?.options?.length){
+     const box=create('div','','clarify-options');
+     for(const opt of result.clarification.options){
+       const button=create('button',opt.label,'clarify-option');button.type='button';
+       button.onclick=()=>{box.remove();ask(opt.label);};
+       box.append(button);
+     }
+     el.append(box);
+   }
    pairs.push({question:question.slice(0,500),reply:reply.slice(0,900)});
  }catch(error){
    if(controller.signal.aborted)return;
