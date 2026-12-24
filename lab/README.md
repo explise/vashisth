@@ -1,4 +1,4 @@
-# Astra lesson research and DeepSeek work queue
+# Vashisth lesson research and DeepSeek work queue
 
 > Historical planning notes. See [the current Studio guide](../README.md) for implemented lessons and playback behavior.
 
@@ -6,7 +6,7 @@
 
 **Which goes farther at 20 m/s, a ball launched at 30° or 60°?** Let the learner pick. Rotate one arrow on the unit circle. Project it onto the axes, then carry those two components into the flight view. Leave the first trajectory visible while launching the second. Both hit 35.31 m on level ground without drag at g = 9.81 m/s². Their peak heights differ by a factor of three.
 
-Pause at the top. A learner asks “ऊपर पहुँचकर गेंद रुक क्यों नहीं जाती?” Highlight the horizontal arrow, zero vertical velocity and downward acceleration. Offer a fresh 25°/65° prediction without hints. Then return to the existing derivative lesson and distinguish slope dy/dx from vertical velocity dy/dt. This is the proposed live demo. Run `node lab/demo.mjs` from Astra to see the actual numerical observations and a binary search trace.
+Pause at the top. A learner asks “ऊपर पहुँचकर गेंद रुक क्यों नहीं जाती?” Highlight the horizontal arrow, zero vertical velocity and downward acceleration. Offer a fresh 25°/65° prediction without hints. Then return to the existing derivative lesson and distinguish slope dy/dx from vertical velocity dy/dt. This is the proposed live demo. Run `node lab/demo.mjs` from Vashisth to see the actual numerical observations and a binary search trace.
 
 **Status** — Derivatives is the existing live UI. Circle, flight and search have reviewed DeepSeek Flash calculation modules and tests. Thirteen more tasks are briefs. New renderers, lesson selection, audio and multi-scene tutor routing remain to be built. No new lesson is served by server.py yet.
 
@@ -14,7 +14,7 @@ Pause at the top. A learner asks “ऊपर पहुँचकर गेंद
 
 - [Rey et al., segmenting meta-analysis](https://eric.ed.gov/?id=EJ1217373) found small to medium benefits for retention and transfer. Choose conceptual stops such as the apex, a phase boundary or a comparison. A speed slider alone does not demonstrate learning.
 - [Agarwal et al., classroom retrieval review](https://eric.ed.gov/?id=EJ1319572) supports asking learners to recall and predict. Use a second case with a different answer. Test Hindi and English separately with local learners.
-- [Bastani et al., high-school math tutoring experiment](https://pmc.ncbi.nlm.nih.gov/articles/PMC12232635/) found risks to unassisted performance from unrestricted AI support. First invite a prediction, then point to evidence, give a hint and allow another attempt. This study did not test Astra or DeepSeek.
+- [Bastani et al., high-school math tutoring experiment](https://pmc.ncbi.nlm.nih.gov/articles/PMC12232635/) found risks to unassisted performance from unrestricted AI support. First invite a prediction, then point to evidence, give a hint and allow another attempt. This study did not test Vashisth or DeepSeek.
 
 Measure unaided accuracy on a fresh problem immediately and a day later against a static worked example. Record wrong answers, time to first correct prediction and whether the student needed the final hint. These are proposed checks. No learner trial has been run.
 
@@ -46,12 +46,12 @@ Each ID opens its implementation brief. Sources describe the underlying material
 1. Keep the shared shell in coordinator hands. app.js currently assumes x, h and a single graph. server.py accepts four curve names. Extract generic play, pause, step, seek, reset and revision handling before adding scenes. Keep the derivative adapter as a regression fixture.
 2. Give each scene an ID, bounded input schema, initial state, meaningful stops, a deterministic model, a drawing function and a prediction checker. Continuous scenes sample a time or angle. Discrete scenes index snapshots. Store learner choices separately from computed answers.
 3. A learner gesture or tutor command uses the same reducer. Send the tutor only the active ID, revision, allowed actions, visible values, question and short history. Example request from the tutor is `{"scene":"flight","revision":7,"action":"seek","stop":"apex"}`. Allowlist actions per scene server-side. Reject unknown fields and stale revisions. Resolve apexTime locally. Never execute generated code in the lesson. Answer using the resulting observations. Keep controls usable if the tutor times out.
-4. Hand off one renderer at a time after defining that interface. For circle use linked circle and wave views. For flight use equal horizontal and vertical scales. For search use keyboard-selectable HTML tiles and a visible interval. Keep labels, touch, keyboard, reduced motion, Hindi text, stop-on-typing and reset in the acceptance tests. Follow Astra/AGENTS.md and frontend-design on every visual pass.
+4. Hand off one renderer at a time after defining that interface. For circle use linked circle and wave views. For flight use equal horizontal and vertical scales. For search use keyboard-selectable HTML tiles and a visible interval. Keep labels, touch, keyboard, reduced motion, Hindi text, stop-on-typing and reset in the acceptance tests. Follow Vashisth/AGENTS.md and frontend-design on every visual pass.
 5. Build search next to test discrete interaction. Then try voice to test a non-numeric lesson. Require subject review before publishing anatomy or historical material. Keep medical examples educational and free of personal records.
 
 ## Run a bounded worker
 
-From the Astra directory in zsh with the existing OpenCode key exported, run these commands individually. The first two are local. The last one sends a brief to OpenCode Go and consumes account usage.
+From the Vashisth directory in zsh with the existing OpenCode key exported, run these commands individually. The first two are local. The last one sends a brief to OpenCode Go and consumes account usage.
 
 ```sh
 node lab/demo.mjs

@@ -2,7 +2,7 @@
 import os, shutil
 from playwright.sync_api import sync_playwright, expect
 
-url = os.environ.get('ASTRA_URL', 'http://127.0.0.1:8321/')
+url = os.environ.get('VASHISTH_URL') or os.environ.get('ASTRA_URL', 'http://127.0.0.1:8321/')
 
 def check(page):
     get = page.locator

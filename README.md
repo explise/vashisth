@@ -1,4 +1,4 @@
-# Astra Studio
+# Vashisth Studio
 
 Run `zsh start.zsh` in this directory, then open [the studio](http://127.0.0.1:8321/). Node 24 was used for development. There are no runtime packages to install. The launcher reads OPENCODE_API_KEY from your interactive zsh environment. Use `node studio/server.mjs` directly to inherit the current environment. Without a key, all scenes and practice still work, and chat is offline.
 
@@ -39,7 +39,7 @@ The [Orca walkthrough](studio/tests/screen-reader.md) records keyboard navigatio
 
 ## Verification
 
-Run from the Astra directory. The offline tests need no API calls.
+Run from the Vashisth directory. The offline tests need no API calls.
 
 ```sh
 node --test --test-isolation=none studio/tests/*.test.mjs lab/tests/*.test.mjs
@@ -69,4 +69,4 @@ live.mjs checks expected scene selection and curve where specified. audit.mjs re
 - The browser sweep passed on 20 scenes at 1360 and 360 CSS pixels. A mock delayed reply was excluded from later conversation history. Live English and Hindi scene switches worked.
 - 12/12 routes matched in the last saved multilingual run. Earlier trials varied as the prompts were refined. This checks scene selection, not the academic correctness of every response.
 - All 30 sampled STEM questions returned without a graph command. Responses still contain mistakes. In particular, a tree question was read geometrically and a classification result was miscalculated. The audit generates local results excluded from Git. The subsequent binary classifier helper supplies checked counts for recognized cases. Run node studio/tests/verify-counts.mjs --live for two examples. Both passed in the last run. Language interpretation and extracted counts can still be wrong.
-- The rendered Hallmark check retained the advisory findings and the mandatory stamp check. The existing Astra design does not include Hallmark's optional CSS branding stamp. Desktop and phone diagrams were also reviewed visually.
+- The rendered Hallmark check retained the advisory findings and the mandatory stamp check. The existing Vashisth design does not include Hallmark's optional CSS branding stamp. Desktop and phone diagrams were also reviewed visually.

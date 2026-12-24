@@ -243,7 +243,7 @@ function configure(lesson,snapshot){
    if(switching)history.pushState(null,'','#'+scene.id);
    else history.replaceState(null,'','#'+scene.id);
  }
- document.title=scene.title+' · Astra';$('h1').textContent=scene.title;
+ document.title=scene.title+' · Vashisth';$('h1').textContent=scene.title;
  $('#group').textContent=scene.group;$('#formula').textContent=scene.formula;
  $('#progress').textContent=scene.progress;
  time.setAttribute('aria-label',scene.progress);
@@ -287,7 +287,7 @@ function renderLibrary(){
    }
    list.append(group);
  });
- if(!list.children.length)list.append(create('p','No matching lesson. Try a subject or ask Astra in chat.'));
+ if(!list.children.length)list.append(create('p','No matching lesson. Try a subject or ask Vashisth in chat.'));
 }
 $('#total').textContent=lessons.length;
 $('#browse').onclick=()=>{interrupt();draw();publish('library');filter.value='';renderLibrary();dialog.showModal();filter.focus()};
@@ -358,7 +358,7 @@ async function ask(question){
      }
    }else result=await res.json();
    if(revision!==token)return;
-   if(!res.ok||!result)throw Error(result?.error||'Could not reach Astra.');
+   if(!res.ok||!result)throw Error(result?.error||'Could not reach Vashisth.');
    const {command,reply}=result;
    if(result.revision!==token)throw Error('The lesson changed. Ask again from this point.');
    if(command&&!pending.applied)commit(command);

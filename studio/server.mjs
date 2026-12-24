@@ -15,7 +15,7 @@ function provider(signal){
  return async (system,input,max_tokens)=>{
    const response=await fetch('https://opencode.ai/zen/go/v1/chat/completions',{
      method:'POST',signal:AbortSignal.any([signal,AbortSignal.timeout(35000)]),
-     headers:{Authorization:'Bearer '+key,'x-opencode-session':session,'Content-Type':'application/json','User-Agent':'AstraLocal/2.0'},
+     headers:{Authorization:'Bearer '+key,'x-opencode-session':session,'Content-Type':'application/json','User-Agent':'VashisthLocal/2.0'},
      body:JSON.stringify({model:'deepseek-v4.1-flash',messages:[{role:'system',content:system},{role:'user',content:JSON.stringify(input)}],thinking:{type:'disabled'},response_format:{type:'json_object'},max_tokens})
    });
    if(!response.ok)throw Error('Provider status '+response.status);
@@ -85,4 +85,4 @@ createServer(async(req,res)=>{
    if(res.headersSent){if(!res.destroyed){write({error:'The lesson changed but its explanation was unavailable.'});res.end()}}
    else send(502,{error:message+'. The lesson stayed paused.'});
  }finally{active--}
-}).listen(port,host,()=>console.log('Astra Studio at http://'+host+':'+port));
+}).listen(port,host,()=>console.log('Vashisth Studio at http://'+host+':'+port));

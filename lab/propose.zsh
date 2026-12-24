@@ -7,7 +7,7 @@ name=${1:-}
 export OPENCODE_API_KEY
 umask 077
 mkdir -p lab/proposals
-worker_prompt="Standalone pure ES module for Astra. No tools, no reading files, no edits, no imports in model, no UI, network, globals or third-party dependencies. Reject malformed inputs by throwing; avoid mutation. $(cat lab/briefs/$name.md)
+worker_prompt="Standalone pure ES module for Vashisth. No tools, no reading files, no edits, no imports in model, no UI, network, globals or third-party dependencies. Reject malformed inputs by throwing; avoid mutation. $(cat lab/briefs/$name.md)
 Verification by coordinator: node --test lab/tests/$name.test.mjs. Return proposed unified diff from /dev/null with correct line counts and a short explanation only. Do not modify files."
 proposal=$(mktemp lab/proposals/$name.XXXXXXXX)
 (

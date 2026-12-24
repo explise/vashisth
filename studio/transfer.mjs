@@ -46,10 +46,10 @@ export function grade(problem,raw,previous){
 // Only store one outcome per problem. No raw attempts, conversation or IDs.
 const memory=new Map();
 function outcomes(id){
- const key='astra.practice.v1.'+id;
+ const key='vashisth.practice.v1.'+id;
  if(!memory.has(key)){
    let saved;
-   try{saved=JSON.parse(sessionStorage.getItem(key))}catch{}
+   try{saved=JSON.parse(sessionStorage.getItem(key)??sessionStorage.getItem('astra.practice.v1.'+id))}catch{}
    memory.set(key,problems[id].map((_,i)=>
      ['hint','independent','assisted','missed'].includes(saved?.[i])?saved[i]:null));
  }
@@ -114,7 +114,7 @@ export function renderTransfer(panel,{id}){
        field.focus();return;
      }
      results[i]=result;
-     try{sessionStorage.setItem('astra.practice.v1.'+id,JSON.stringify(results))}catch{}
+     try{sessionStorage.setItem('vashisth.practice.v1.'+id,JSON.stringify(results))}catch{}
      show(i,true);
    };
    root.append(feedback,form,score());

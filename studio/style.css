@@ -62,7 +62,7 @@ nav button[aria-pressed=true]{color:var(--mint);border-color:var(--mint)}
 #thread{flex:1}
 article{margin-bottom:24px;overflow-wrap:anywhere;white-space:pre-wrap}
 article:last-child{margin-bottom:0}
-article:before{content:'✳  Astra';display:block;font-size:14px;font-weight:600;color:var(--mint);margin-bottom:8px}
+article:before{content:'✳  Vashisth';display:block;font-size:14px;font-weight:600;color:var(--mint);margin-bottom:8px}
 article.user{margin-left:auto;background:var(--raised);max-width:93%;width:fit-content;border-radius:16px 16px 4px 16px;padding:10px 16px}
 article.user:before{display:none}
 .error{color:var(--gold)}
@@ -137,3 +137,5 @@ body.focus aside,[hidden]{display:none!important}
 #summary{position:absolute;overflow:hidden;width:1px;height:1px;clip-path:inset(50%);white-space:nowrap}
 .receipt button{color:var(--mint);border:1px solid var(--edge);margin:4px 0 0 8px;min-height:36px}
 .receipt{font-size:13px;line-height:1.5;color:var(--mint);padding:0 0 8px;margin:0 0 10px;border-bottom:1px solid var(--line)}
+
+@media(max-width:350px){.brand{font-size:19px;padding-right:0}#browse{gap:4px}}

@@ -1,4 +1,4 @@
-# Screen reader walkthrough — Astra #4
+# Screen reader walkthrough — Vashisth #4
 
 25 December 2026 · Local Chromium, Orca 46.1, AT-SPI 2.52, reduced motion enabled.
 
