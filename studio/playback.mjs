@@ -11,7 +11,7 @@ export function transport(scene,state,playback,op){
     case 'restart':t=0;playing=true;break;
     case 'next':
     case 'previous':{
-      const n=Math.max(1,count(scene,state)),i=t*n;
+      const n=Math.max(1,count(scene,state)),i=scene.stepIndex?.(t)??t*n;
       t=Math.min(1,Math.max(0,(op.kind==='next'?Math.floor(i+1e-8)+1:Math.ceil(i-1e-8)-1)/n));
       playing=false;break;
     }

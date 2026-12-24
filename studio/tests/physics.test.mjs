@@ -76,3 +76,35 @@ for(const scene of [flight,pendulum,orbit,wave]){
   }
  });
 }
+
+function render(scene,s,t,w,h){
+ const noop=()=>{},labels=[],arrows=[];
+ scene.draw({w,h,c:{beginPath:noop,moveTo:noop,lineTo:noop,closePath:noop,fill:noop},
+  path:noop,dot:noop,line:noop,text:label=>labels.push(label),arrow:(...args)=>arrows.push(args)
+ },s,t);
+ return {labels,arrows};
+}
+test('flight arrow keeps one velocity scale through impact on phone and desktop',()=>{
+ for(const [w,h] of [[320,270],[375,321],[926,462]]){
+  for(const angle of [15,30,45,60,75]){
+   const s={...base,angle};
+   let scale;
+   for(const t of [0,.5,.9,.95,.975,1]){
+    const {arrows}=render(flight,s,t,w,h);
+    assert.equal(arrows.length,1);
+    const [[x,y,X,Y]]=arrows,{vx,vy}=flightAt(s,t);
+    scale??=(X-x)/vx;
+    assert.ok(X-x>10 && X<w && Y>0 && Y<h);
+    near(X-x,vx*scale);near(y-Y,vy*scale);
+   }
+  }
+ }
+});
+test('orbit switches sector labels and speed question when passing through e=0',()=>{
+ for(const e of [.55,0,.01]){
+  const s={axis:1,e};
+  const {labels}=render(orbit,s,.08,375,321);
+  assert.deepEqual(labels.slice(0,2),e===0?['Left sector','Right sector']:['Far sector','Near sector']);
+  assert.match(orbit.questions[0](s),e===0?/speed constant/:/speed up/);
+ }
+});

@@ -64,7 +64,15 @@ function slopeView(g,s,t,draw=true){
     const half=Math.max((high-low)/zoom,Math.abs(a-end),.2)*.5;
     const center=(a+end)/2;
     low=center-half;high=center+half;
-    if(Math.min(x,x+s.h)<=0&&Math.max(x,x+s.h)>=0)low=Math.min(0,low);
+    // Fit the whole path B travels so its scale stays fixed through playback.
+    const left=Math.min(x,x+s.h),right=Math.max(x,x+s.h);
+    if(trig){
+      const phase=s.curve==='sin'?pi/2:0;
+      for(let k=Math.ceil((left-phase)/pi);phase+k*pi<=right;k++){
+        const value=f(phase+k*pi);
+        low=Math.min(low,value);high=Math.max(high,value);
+      }
+    }else if(left<=0&&right>=0)low=Math.min(0,low);
  }
  const pad=(high-low)*.18;
  if(!draw)return px=>middle-xSpan+(px-42)*2*xSpan/(g.w-64);
@@ -109,17 +117,27 @@ const derivative={
    pin(g,p,q,g.gold);
    if(h)pin(g,u,v,g.gold);
    const side=h<0?-1:1;
-   const label=(str,px,py)=>g.text(str,clamp(px,L+14,R-14),clamp(py,T+7,B-6),g.ink,14,'center',700);
+   const label=(str,px,py)=>{
+     const lx=clamp(px,L+14,R-14),ly=clamp(py,T+7,B-6);
+     if(h)g.dot(lx,ly,8,g.bg);
+     g.text(str,lx,ly,g.ink,14,'center',700);
+   };
    label(h?'A':'A = B',p-(h?side*15:0),q+(v>=q?-17:17));
    if(h)label('B',u+side*15,v+(v>=q?17:-17));
  },
- drag(g,s,t,px){
-   const x=slopeView(g,s,t,false)(px),b=s.x+s.h*(1-t);
-   const round=v=>+clamp(v,-3,3).toFixed(2);
-   if(Math.abs(x-s.x)<Math.abs(x-b)){
-     const a=round(x);return {x:a,h:round(b-a),t:0};
+ drag(g,s,t,px,py,gesture={}){
+   // Crossing the other point must not swap handles or remap pointer coordinates.
+   if(!gesture.read){
+     gesture.read=slopeView(g,s,t,false);
+     const at=gesture.read(px),b=s.x+s.h*(1-t);
+     gesture.moveA=Math.abs(at-s.x)<Math.abs(at-b);
+     gesture.anchor=gesture.moveA?b:s.x;
    }
-   return {h:round(x-s.x),t:0};
+   const x=gesture.read(px),round=v=>+clamp(v,-3,3).toFixed(2);
+   if(gesture.moveA){
+     const a=round(x);return {x:a,h:round(gesture.anchor-a),t:0};
+   }
+   return {h:round(x-gesture.anchor),t:0};
  }
 };
 function circleFrame(g){

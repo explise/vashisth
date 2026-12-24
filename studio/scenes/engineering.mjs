@@ -155,7 +155,10 @@ const vibration={
   draw(g,s,t){
     const {w,h,text,line,path,rect,mint,dim,gold,violet}=g
     const a=response(s,t),capacity=Math.ceil(response(s,a.peak/2.5).magnification*1.1)
-    const center=w*.55,y=h*.214,wall=w*.093,arm=Math.min(w*.30,230)*a.magnification/capacity
+    // The peak at the minimum damping (ζ = 0.05) is just over 10×.
+    // Reserve 11× for travel so only the chart rescales between sweeps.
+    const staticDeflection=Math.min(w*.30,230)/11
+    const center=w*.55,y=h*.214,wall=w*.093,arm=staticDeflection*a.magnification
     const end=center+arm-19
     line(wall,y-29,wall,y+29,dim,3)
     for(let i=-24;i<=24;i+=8)line(wall,y+i,wall-7,y+i+6,dim)
@@ -176,7 +179,7 @@ const vibration={
     for(const x of [center-arm,center+arm])line(x,y-36,x,y-28,mint,1.5)
     text('Peak-to-peak travel',center,y-45,mint,12)
     text('r = '+fmt(a.ratio,2)+'     ζ = '+fmt(s.damping,2),center,y+34,dim,12)
-    chart(g,t,{sample:u=>response(s,u).magnification,limit:capacity,title:'Magnification',axis:'Drive (Hz)',
+    chart(g,t,{sample:u=>response(s,u).magnification,limit:capacity,title:'Magnification (auto scale)',axis:'Drive (Hz)',
       ticks:Array.from({length:6},(_,i)=>[i/5,fmt(i*s.natural/2)])})
   }
 }

@@ -7,6 +7,10 @@ const ease = x => x*x*(3-2*x);
 const values = [1,3,5,7,9,11,13,15];
 const searchTrace = s => trace({values, target:s.target});
 const width8 = w => Math.min(92,(w-24)/8);
+function searchGrid({w,h},count){
+  const dx=width8(w), dy=Math.min((h-120)/count,78);
+  return {dx,dy,x:i=>w/2+dx*(i-3.5),y0:h/2-dy*count/2,ch:Math.min(dy*.8,dx*.98)};
+}
 
 const search = {
   id:'search',group,title:'Binary search',formula:'mid = ⌊(lo + hi) / 2⌋',
@@ -22,9 +26,8 @@ const search = {
   draw(g,s,t){
     const {w,h,text,rect,dim,mint,gold,ink,bg,grid,blue}=g;
     const rows=searchTrace(s), k=index(t,rows.length);
-    const dx=width8(w), x=i=>w/2+dx*(i-3.5), dy=Math.min((h-120)/rows.length,78);
-    const y0=h/2-dy*rows.length/2;
-    const size=Math.min(22,dx*.47,dy*.52), ch=Math.min(dy*.8,dx*.98);
+    const {dx,dy,x,y0,ch}=searchGrid(g,rows.length);
+    const size=Math.min(22,dx*.47,dy*.52);
     const r=rows[k-1];
     const caption=!r?'Find '+s.target:r.mid===null?'No candidates left':
       r.status==='found'?'Found '+s.target+' at index '+r.mid:
@@ -50,8 +53,15 @@ const search = {
     text('Array index',w/2,y0+dy*rows.length+ch/2+27,dim,11);
     for(let i=0;i<8;i++)text(i,x(i),y0+dy*rows.length+ch/2+11,dim,11);
   },
-  drag(g,s,t,x){
-    const i=clamp(Math.floor((x-g.w/2)/width8(g.w)+4),0,7);
+  drag(g,s,t,x,y){
+    const rows=searchTrace(s), grid=searchGrid(g,rows.length);
+    const i=values.findIndex((_,j)=>Math.abs(x-grid.x(j))<=grid.dx*.44);
+    if(i<0)return null;
+    const row=Math.round((y-grid.y0)/grid.dy), tile=rows[row-1];
+    const top=grid.y0+row*grid.dy-grid.ch/2;
+    if(row!==0&&(!tile||i<tile.lo||i>tile.hi))return null;
+    const reveal=row===0?1:ease(clamp(t*rows.length-row+1,0,1));
+    if(reveal<=.78||y<top||y>top+grid.ch*reveal)return null;
     return {target:values[i],t:0};
   }
 };
@@ -195,7 +205,10 @@ const bfs={
   },
   drag(g,s,t,x,y){
     const b=board(g);
-    return {row:clamp(Math.round((y-b.y(0))/b.cell)+1,1,5),t:0};
+    const row=Math.round((y-b.y(0))/b.cell);
+    if(row<0||row>4||Math.abs(y-b.y(row*6))>b.cell*.43||
+       x<b.x(0)-b.cell*.43||x>b.x(5)+b.cell*.43)return null;
+    return {row:row+1,t:0};
   }
 };
 

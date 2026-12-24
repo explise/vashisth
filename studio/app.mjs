@@ -12,7 +12,7 @@ function create(tag,text,cls=''){
 const canvas=$('canvas'),g=graphics(canvas),input=$('textarea'),thread=$('#thread');
 const dialog=$('dialog'),filter=$('#filter'),time=$('#time'),play=$('#play');
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
-let scene,state,frame=0,revision=0,pending=null,pairs=[],dragging=false,bindings=[];
+let scene,state,frame=0,revision=0,pending=null,pairs=[],gesture=null,bindings=[];
 const session=crypto.randomUUID();
 let seq=0,wasPlaying=false,throttle,lastTick=0;
 const rate=()=>Number($('#speed').value);
@@ -46,7 +46,12 @@ function draw(){
  $('#live').textContent=(frame?'Playing':t===1?'Ended':'Paused')+' · '+rate()+'×';
  $('#live').classList.toggle('running',!!frame);
  time.value=t;
- $('#percent').textContent=Math.round(t*100)+'%';
+ $('#percent').textContent=(t===1?100:Math.min(99,Math.round(t*100)))+'%';
+ scene.questions.forEach((q,i)=>{
+   if(typeof q!=='function')return;
+   const label=q(s),button=$('#ideas').children[i];
+   if(button.textContent!==label)button.textContent=label;
+ });
  $('#back').disabled=t<=0;$('#step').disabled=t>=1;
  const caption=frame?'Ⅱ  Pause':t===1?'↻  Replay':'▶  Play';
  if(play.textContent!==caption){play.textContent=caption;play.setAttribute('aria-label',frame?'Pause':t===1?'Replay':'Play')}
@@ -85,7 +90,7 @@ function animate(){
 }
 function operate(op){
  const {start,...operation}=op;
- const next=transport(scene,state,{speed:rate(),playing:!!frame||wasPlaying||!!start},operation);
+ const next=transport(scene,state,{speed:rate(),playing:!!frame||!!start},operation);
  interrupt();state=next.state;$('#speed').value=next.speed;
  if(next.playing)animate();else draw();
  publish(op.kind);
@@ -102,7 +107,8 @@ function keys(e){
 canvas.onkeydown=keys;time.onkeydown=keys;
 function pointer(e){
  const {s,t}=controls(scene,state);
- const patch=scene.drag?.(g,s,t,e.offsetX,e.offsetY)??{t:clamp(e.offsetX/g.w)};
+ const patch=scene.drag?scene.drag(g,s,t,e.offsetX,e.offsetY,gesture):{t:clamp(e.offsetX/g.w)};
+ if(!patch)return;
  for(const [k,v] of Object.entries(patch)){
    if(k==='t'){patch[k]=clamp(v);continue}
    const [,lo,hi,inc]=scene.params[k];
@@ -110,9 +116,31 @@ function pointer(e){
  }
  edit(patch,'drag');
 }
-canvas.onpointerdown=e=>{dragging=true;canvas.setPointerCapture(e.pointerId);pointer(e)};
-canvas.onpointermove=e=>{if(dragging)pointer(e)};
-canvas.onlostpointercapture=()=>dragging=false;
+canvas.onpointerdown=e=>{
+ if(!e.isPrimary||e.button!==0)return;
+ const defer=e.pointerType==='touch'&&scene.id==='flight';
+ gesture={id:e.pointerId,defer,x0:e.clientX,y0:e.clientY};
+ canvas.setPointerCapture(e.pointerId);
+ // Let the browser claim vertical scrolling before committing a flight scrub.
+ if(!defer)pointer(e);
+};
+canvas.onpointermove=e=>{
+ if(gesture?.id!==e.pointerId)return;
+ if(gesture.defer){
+   const dx=Math.abs(e.clientX-gesture.x0),dy=Math.abs(e.clientY-gesture.y0);
+   if(dx<6||dx<=dy)return;
+   gesture.defer=false;
+ }
+ pointer(e);
+};
+canvas.onpointerup=e=>{
+ if(gesture?.id!==e.pointerId)return;
+ if(gesture.defer&&Math.abs(e.clientY-gesture.y0)<6)pointer(e);
+ gesture=null;
+};
+canvas.onlostpointercapture=canvas.onpointercancel=e=>{
+ if(gesture?.id===e.pointerId)gesture=null;
+};
 new ResizeObserver(()=>{g.fit();draw()}).observe(canvas);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&frame){stop();draw();publish("hidden")}});
 function setUpParams(){
@@ -168,8 +196,13 @@ function practice(){
  panel.append(feedback);
 }
 function configure(lesson,snapshot){
- scene=lesson;state=snapshot;
- history.replaceState(null,'','#'+scene.id);
+ const switching=scene&&scene!==lesson;
+ scene=lesson;state=snapshot;gesture=null;
+ canvas.classList.toggle('horizontal-scrub',scene.id==='flight');
+ if(location.hash!=='#'+scene.id){
+   if(switching)history.pushState(null,'','#'+scene.id);
+   else history.replaceState(null,'','#'+scene.id);
+ }
  document.title=scene.title+' · Astra';$('h1').textContent=scene.title;
  $('#group').textContent=scene.group;$('#formula').textContent=scene.formula;
  $('#progress').textContent=scene.progress;
@@ -177,8 +210,8 @@ function configure(lesson,snapshot){
  canvas.setAttribute('aria-label',scene.title+'. '+scene.intro+' Use arrow keys to step or Space to play.');
  setUpParams();practice();tab(false);
  const prompts=scene.questions.map(q=>{
-   const btn=create('button',q);
-   btn.onclick=()=>ask(q);return btn;
+   const btn=create('button',typeof q==='function'?'':q);
+   btn.onclick=()=>ask(btn.textContent);return btn;
  });
  $('#ideas').replaceChildren(...prompts);
  draw();
@@ -209,7 +242,7 @@ function renderLibrary(){
      svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('width','20');svg.setAttribute('height','20');
      p.setAttribute('d',paths[i]);p.setAttribute('stroke','currentColor');p.setAttribute('fill','none');p.setAttribute('stroke-width','1.7');svg.append(p);b.prepend(svg);
      b.setAttribute('aria-current',item.id===scene.id);
-     b.onclick=()=>{dialog.close();if(item!==scene)load(item)};
+     b.onclick=()=>{dialog.close();if(item!==scene)load(item);canvas.focus({preventScroll:true})};
      group.append(b);
    }
    list.append(group);
@@ -219,26 +252,31 @@ function renderLibrary(){
 $('#total').textContent=lessons.length;
 $('#browse').onclick=()=>{interrupt();draw();publish('library');filter.value='';renderLibrary();dialog.showModal();filter.focus()};
 filter.oninput=renderLibrary;
-filter.onkeydown=e=>{if(e.key==='Enter')$('#list button')?.click()};
+filter.onkeydown=e=>{
+ if(e.key!=='Enter'||e.isComposing)return;
+ e.preventDefault();$('#list button')?.click();
+};
 $('#close').onclick=()=>dialog.close();
 dialog.onclick=e=>{if(e.target===dialog){
  const r=dialog.getBoundingClientRect();
  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()
 }};
 function updateSend(){
- const stopping=pending&&!input.value.trim();
+ const stopping=!!pending;
  $('#send').textContent=stopping?'■':'↑';$('#send').setAttribute('aria-label',stopping?'Stop response':'Send question');
 }
 async function ask(question){
  if(!question.trim())return;
  const quick=shortcut(question,rate());
  if(quick){
-   operate(quick);input.value='';bubble(question,'user');
+   // Only a submitted speed command can resume a lesson interrupted by typing.
+   operate({...quick,start:quick.start||(quick.kind==='speed'&&wasPlaying)});
+   bubble(question,'user');
    const reply=scene.title+' · '+$('#live').textContent+' · '+$('#percent').textContent;
    bubble(reply);pairs.push({question,reply});updateSend();return;
  }
  const interrupted=wasPlaying||!!frame;
- interrupt();draw();input.value='';bubble(question,'user');
+ interrupt();draw();bubble(question,'user');
  const el=bubble('Checking the lesson…'),controller=new AbortController();
  const token=revision;pending={controller,el,applied:false};updateSend();
  const current={...snapshot('ask'),interrupted};
@@ -298,7 +336,16 @@ async function ask(question){
 }
 input.oninput=()=>{if(frame||pending){const running=!!frame;interrupt();wasPlaying=running;draw();publish('typing')}updateSend()};
 input.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('form').requestSubmit()}};
-$('form').onsubmit=e=>{e.preventDefault();if(!input.value.trim()&&pending){interrupt();draw();publish('stop')}else ask(input.value)};
+$('form').onsubmit=e=>{
+ e.preventDefault();
+ if(pending){interrupt();draw();publish('stop');return}
+ const question=input.value;
+ if(!question.trim())return;
+ input.value='';ask(question);
+};
 fetch('/status').then(r=>r.json()).then(({connected})=>{if(!connected)$('#status').textContent='Tutor offline'}).catch(()=>$('#status').textContent='Disconnected');
-window.onhashchange=()=>load(lookup(location.hash.slice(1))||lessons[0]);
+window.onhashchange=()=>{
+ if(dialog.open)dialog.close();
+ load(lookup(location.hash.slice(1))||lessons[0]);
+};
 load(lookup(location.hash.slice(1))||lessons[0]);

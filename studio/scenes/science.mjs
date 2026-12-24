@@ -12,7 +12,7 @@ function axes(g,top,bottom,xt,yt) {
   for (const [f,str] of yt) {
     const y=bottom-f*(bottom-top)
     g.line(48,y,g.w-28,y,g.grid)
-    g.text(str,40,y,g.dim,12,'right')
+    g.text(str,40,y,g.dim,str.length>6?10:12,'right')
   }
   for(const [f,str] of xt){
     const x=xAt(g,f)
@@ -95,7 +95,7 @@ const logistic={
     text('K = '+K,w-28,16,violet,13,'right')
     text('Change per year',48,bottom+22,gold,13,'left')
     axes(g,top,bottom,[],[[0,'0'],[K/maxN,String(K)]])
-    axes(g,high,low,[0,5,10,15,20].map(y=>[y/20,y+' yr']),inc?[[0,'0'],[1,fixed(peak)]]:[[0,fixed(-scale,0)],[1,'0']])
+    axes(g,high,low,[0,5,10,15,20].map(y=>[y/20,y+' yr']),inc?[[0,'0'],[1,fixed(peak)]]:[[0,fixed(-scale)],[1,'0']])
     for(let i=0;i<=4;i++)line(xAt(g,i/4),top,xAt(g,i/4),bottom,g.grid)
     line(48,N(K),w-28,N(K),violet,1.5,[5,4])
     const size=[],change=[]
@@ -114,9 +114,10 @@ const logistic={
   }
 }
 
+const defectStep=t=>Math.round(clamp(t)*50)
 function partsAt({sensitivity,falseAlarm},t){
   // The batch size and slider increments give integer counts at every step.
-  const defects=Math.round(clamp(t)*50)*100, good=10000-defects
+  const defects=defectStep(t)*100, good=10000-defects
   const tp=defects*sensitivity/100, fp=good*falseAlarm/100
   return {defects,good,tp,fp,posterior:tp+fp?tp/(tp+fp):null}
 }
@@ -126,8 +127,8 @@ const bayes={
   intro:'A factory screens 10,000 parts at fixed detection and false alarm rates. Drag right to increase the share of defective parts from 0% to 50%.',
   questions:['Why are so many flags false?','What if no parts are flagged?'],
   params:{sensitivity:['Detection',0,100,1,90,'%'],falseAlarm:['False alarms',0,100,1,5,'%']},
-  start:.02,steps:50,duration:16,progress:'Defect mix',derive:partsAt,
-  drag(g,s,t,x){return {t:Math.round(clamp((x-24)/(g.w-48))*50)/50}},
+  start:.02,steps:50,stepIndex:defectStep,duration:16,progress:'Defect mix',derive:partsAt,
+  drag(g,s,t,x){return {t:defectStep((x-24)/(g.w-48))/50}},
   metrics(s,t){
     const a=partsAt(s,t)
     return {'Defect rate':pct(a.defects/10000),Flags:String(a.tp+a.fp),'Defect given flag':a.posterior===null?'Undefined':pct(a.posterior)}
@@ -162,6 +163,7 @@ const bayes={
 // A finite convolution gives the exact mean law even for a single die.
 // The histogram is an independent, reproducible sequence of simulated rolls.
 const trials=800
+const trialStep=t=>Math.round(trials*clamp(t))
 function samplesAt({dice,seed},t){
   let law=[1], state=seed
   for(let k=0;k<dice;k++){
@@ -169,7 +171,7 @@ function samplesAt({dice,seed},t){
     for(let j=0;j<law.length;j++)for(let v=0;v<6;v++)next[j+v]+=law[j]/6
     law=next
   }
-  const counts=law.map(()=>0), completed=Math.round(trials*clamp(t))
+  const counts=law.map(()=>0), completed=trialStep(t)
   let last=-1
   for(let i=0;i<completed;i++){
     let bucket=0
@@ -188,7 +190,7 @@ const distribution={
   intro:'Roll n fair dice and plot their mean, then repeat. Increase n to see the exact distribution approach a bell shape.',
   questions:['Why is the center 3.5?','Do more trials reduce standard error?'],
   params:{dice:['Dice per roll',1,12,1,5,''],seed:['Replay seed',1,100,1,17,'']},
-  start:.34,steps:trials,duration:16,progress:'Repeated rolls',derive:samplesAt,drag,
+  start:.34,steps:trials,stepIndex:trialStep,duration:16,progress:'Repeated rolls',derive:samplesAt,drag,
   metrics(s,t){
     const a=samplesAt(s,t)
     return {Trials:String(a.completed),'Last mean':a.last<0?'—':fixed(1+a.last/s.dice,3),'Standard error':fixed(a.standardError,3)}

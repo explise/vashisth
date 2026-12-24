@@ -47,3 +47,39 @@ for(const [rate,dt,node,expected] of [
    equal(a.Euler,expected);equal(a.Exact,Math.exp(-rate*dt*node));
  });
 }
+
+test('Derivative keeps the selected handle through crossings in both directions',()=>{
+ const g={w:375};
+ const pixel=x=>42+(x+2.7)*(g.w-64)/5.4;
+ const s={curve:'square',x:.5,h:1.5,zoom:1};
+ function drag(...points){
+   const gesture={};
+   for(const x of points)Object.assign(s,D.drag(g,s,0,pixel(x),0,gesture));
+ }
+ drag(2,.5,0);
+ assert.equal(s.x,.5);assert.equal(s.h,-.5);equal(D.metrics(s,0).Tangent,1);
+ drag(0,2);
+ assert.equal(s.x,.5);assert.equal(s.h,1.5);
+ drag(.5,2,2.5);
+ assert.equal(s.x,2.5);assert.equal(s.h,-.5);
+});
+
+for(const [curve,x,h] of [['cos',-1.5,3],['sin',3,-3],['sin',-3,3]]){
+ test('Derivative retains '+curve+' extrema at 4× zoom from '+x,()=>{
+   const noop=()=>{};
+   for(const w of [340,800]){
+     const g={w,h:320,line:noop,text:noop,path:noop,
+       c:{save:noop,restore:noop,beginPath:noop,rect:noop,clip:noop,moveTo:noop,lineTo:noop,fill:noop}};
+     for(const t of [0,.25,.5,.75,1]){
+       const points=[];
+       g.dot=(px,py,r)=>{if(r===12)points.push([px,py])};
+       D.draw(g,{curve,x,h,zoom:4,tangent:'show'},t);
+       assert.equal(points.length,t===1?1:2);
+       for(const [px,py] of points){
+         assert.ok(px>=42+12&&px<=g.w-22-12);
+         assert.ok(py>=42+12&&py<=g.h-32-12);
+       }
+     }
+   }
+ });
+}

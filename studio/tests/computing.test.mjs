@@ -3,6 +3,29 @@ import assert from 'node:assert/strict';
 import scenes,{insertion,flood,factorial} from '../scenes/computing.mjs';
 const [search,sort,bfs,recursion]=scenes;
 
+for(const [w,h] of [[340,340],[900,530]]){
+  test('computing · blank taps preserve completed traces at width '+w,()=>{
+    const tiles=[];
+    const g={w,h,text(){},dot(){},line(){},rect(x,y,width,height){tiles.push([x+width/2,y+height/2])}};
+    const miss={target:16}, open={layout:'Open',row:5};
+    for(const [scene,s] of [[search,miss],[bfs,open]]){
+      assert.equal(scene.drag(g,s,1,6,6),null);
+      assert.equal(scene.drag(g,s,1,w/2,h-28),null);
+    }
+    search.draw(g,miss,1);
+    assert.deepEqual(search.drag(g,miss,1,...tiles[2]),{target:5,t:0});
+    assert.deepEqual(search.drag(g,miss,1,...tiles[8]),{target:1,t:0});
+    assert.equal(search.drag(g,miss,0,...tiles[8]),null);
+    assert.equal(search.drag(g,miss,1,tiles[0][0],tiles[16][1]),null);
+    assert.equal(search.drag(g,miss,1,w/2,tiles[0][1]),null);
+    tiles.length=0;
+    bfs.draw(g,open,1);
+    assert.deepEqual(bfs.drag(g,open,1,...tiles[11]),{row:2,t:0});
+    assert.equal(bfs.drag(g,open,1,6,tiles[11][1]),null);
+    assert.equal(bfs.drag(g,open,1,tiles[11][0],(tiles[11][1]+tiles[17][1])/2),null);
+  });
+}
+
 for(let target=0;target<=16;target++){
   test('search · target '+target+' terminates after the expected comparison count',()=>{
     const s={target}, result=search.metrics(s,1);

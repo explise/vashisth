@@ -19,7 +19,7 @@ Open Lessons to browse all 20. Drag the diagram or use the sliders. With the can
 - Try “Set my launch angle to 55 degrees and pause at the apex.” Then ask “What just changed?” or “Switch to sine with point A at 1, gap 0.5 and play it at half speed.”
 - The short commands `pause`, `resume`, `replay`, `next step`, `previous step`, `go to 50%`, `slower` and `play at 0.5x` run locally. Dragging or typing pauses playback. Moving a parameter slider during playback keeps the scene moving.
 - During a live edit, the browser applies a validated plan before the explanation is ready. A receipt records the scene at that instant. The current speed and status appear above chat. Explanations can still be wrong, particularly where the same number describes both a fraction and a rate.
-- The browser sends controls and periodic progress to the loopback harness at /frame. The server retains at most eight recent actions and the latest frame per session in memory, with a 15-minute idle expiry and a 64-session cap. Tick events do not call the model. The browser acknowledges the planned frame using a single-use identifier. Out-of-order events are ignored. New edits cancel pending narration. Reloading creates a fresh session.
+- The browser sends controls and periodic progress to the loopback harness at /frame. The server retains at most eight recent actions and the latest frame per session in memory, with a 15-minute idle expiry and a 64-session cap. Tick events do not call the model. The browser acknowledges the planned frame using a single-use identifier. Out-of-order events are ignored except for a matching single-use edit confirmation overtaken by playback ticks or completion. It confirms the edit without rewinding the live frame. New edits cancel pending narration. Reloading creates a fresh session.
 - The live HTTP interface uses POST /ask with Accept application/x-ndjson for early edits and POST /frame for acknowledgement. The original JSON request mode remains available for tests and returns a complete plan without modifying any connected browser.
 
 ## Engineering notes
@@ -38,6 +38,7 @@ Run from the Astra directory. The offline tests need no API calls.
 node --test --test-isolation=none studio/tests/*.test.mjs
 node studio/tests/evaluate.mjs
 python3 studio/tests/browser.py
+python3 studio/tests/interactions.py
 ```
 
 The browser checks need a running Studio server, Python Playwright and Chromium. The generated evaluation.json contains 300 parameterized tasks, including hints, metric reading, control changes and missing inputs. The offline checks verify reference states, not the correctness of 300 tutor responses.

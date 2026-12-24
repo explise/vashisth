@@ -46,6 +46,25 @@ checks('beam',{
 const sweep=(r,damping=.2,natural=5)=>response({damping,natural},r/2.5)
 checks('vibration',{
   'static gain':()=>close(sweep(0).magnification,1),
+  'travel uses one scale across damping settings':()=>{
+    const vibration=scenes.find(scene=>scene.id==='vibration')
+    for(const w of [320,375,1360]){
+      function travel(damping,t){
+        const noop=()=>{}
+        const widths=[]
+        vibration.draw({w,h:320,line:noop,text:noop,path:noop,dot:noop,mint:'#86efd1',
+          rect:(x,y,size)=>widths.push(size)
+        },{damping,natural:5},t)
+        return widths[0] // shaded travel, drawn before the mass
+      }
+      const baseline=travel(.25,0)
+      assert.ok(baseline>0)
+      close(travel(.25,.4),2*baseline)
+      close(travel(.30,.4),5/3*baseline)
+      const peak=travel(.05,sweep(0,.05).peak/2.5)
+      assert.ok(peak>10*baseline && peak<w*.9-38)
+    }
+  },
   'static phase':()=>close(sweep(0).phase,0),
   'at natural frequency':()=>close(sweep(1).magnification,2.5),
   'quadrature':()=>close(sweep(1).phase,90),

@@ -23,9 +23,13 @@ export function flightAt({angle,speed},t){
 function flightFrame(g,s){
  const {range,peak}=flightAt(s,0);
  const other=flightAt({...s,angle:90-s.angle},0).peak;
- const scale=min((g.w-90)/range,(g.h-105)/max(peak,other));
+ // Reserve the full velocity vector even at impact. Use the same frame for
+ // complementary launches so switching angles keeps both arcs aligned.
+ const length=clamp(g.w*.16,62,82);
+ const scale=min((g.w-64-length)/range,(g.h-73-length)/max(peak,other));
  const width=range*scale,height=max(peak,other)*scale;
- return {left:(g.w-width)/2+7,bottom:(g.h+height)/2+8,width,height,scale,peak,range,other};
+ return {left:(g.w-width-length)/2+20,bottom:(g.h+height-length)/2+24,
+         width,height,scale,peak,range,other,length};
 }
 const flight={
  group,id:'flight',title:'Projectile motion',formula:'R = v₀² sin(2θ) / g',
@@ -37,7 +41,7 @@ const flight={
  drag(g,s,t,x){const f=flightFrame(g,s);return {t:clamp((x-f.left)/f.width)}},
  draw(g,s,t){
   const {w,h,line,text,mint,gold,violet,dim,grid}=g;
-  const {left:L,bottom:B,width:W,height:H,scale,peak,range,other}=flightFrame(g,s);
+  const {left:L,bottom:B,width:W,height:H,scale,peak,range,other,length}=flightFrame(g,s);
   const pos=(p,top)=>[L+p*W,B-4*p*(1-p)*top*scale];
   const {vx,vy}=flightAt(s,t),[x,y]=pos(t,peak);
   key(g,12,16,mint,s.angle+'°');
@@ -47,7 +51,7 @@ const flight={
   for(let i=0;i<=nx;i++){
    const p=i/nx,X=L+p*W;
    line(X,B+5,X,B-H-8,i?grid:dim);
-   text(fmt(range*p,1),X,B+18,dim,12);
+   text(fmt(range*p,1),X-(i===nx?10:0),B+18,dim,12,i===nx?'right':'center');
   }
   for(let i=1;i<=ny;i++){
    const Y=B-H*i/ny;
@@ -62,10 +66,10 @@ const flight={
   g.path(points(p=>pos(p*t,peak)),mint,3);
   if(y<B-2)line(x,B,x,y,gold+'88',1,[3,4]);
   for(let i=0;i<=10;i++)g.dot(...pos(i/10,peak),i===0||i===10?4:2.2,mint);
-  const k=min(W*.16,82,w-x-10,vy<0?(B+4-y)*s.speed/abs(vy):h)/s.speed;
+  const k=length/s.speed;
   const X=x+vx*k,Y=y-vy*k;
   if(abs(Y-y)>2){line(x,y,X,y,gold,1.6,[4,3]);line(X,y,X,Y,gold,1.6,[4,3]);}
-  if(hypot(x-X,y-Y)>10)g.arrow(x,y,X,Y,gold,2.5);
+  g.arrow(x,y,X,Y,gold,2.5);
   bead(g,x,y,7,gold);
  }
 };
@@ -121,8 +125,8 @@ function orbitFrame({w,h},{e}){
 }
 const orbit={
  group,id:'orbit',title:'Kepler’s second law',formula:'ΔA / Δt = constant',
- intro:'Drag the planet around a one-solar-mass star. Compare the shaded sectors swept in equal times near the closest and farthest points.',
- questions:['Why does the planet speed up?','Are these sectors equal in area?'],
+ intro:'Drag the planet around a one-solar-mass star. Compare the two sectors swept in equal times as you change the eccentricity.',
+ questions:[s=>s.e===0?'Why is the speed constant?':'Why does the planet speed up?','Are these sectors equal in area?'],
  params:{axis:['Semimajor axis',.5,4,.1,1,'AU'],e:['Eccentricity',0,.8,.01,.55,'']},
  start:.08,steps:48,duration:14,progress:'Orbit',
  metrics(s,t){const p=orbitAt(s,t);return {Distance:fmt(p.r)+' AU',Speed:fmt(p.speed)+' AU/yr',Period:fmt(p.period)+' yr'}},
@@ -145,7 +149,8 @@ const orbit={
   const planet=point(t);
   line(...star,...planet,gold,1.6,[6,4]);bead(g,...star,9,gold);
   bead(g,...planet,6,g.blue);
-  key(g,12,16,violet,'Far sector');key(g,g.w-118,16,mint,'Near sector');
+  key(g,12,16,violet,s.e===0?'Left sector':'Far sector');
+  key(g,g.w-118,16,mint,s.e===0?'Right sector':'Near sector');
   text('Each sector spans '+fmt(orbitAt(s,t).period*.1,3)+' yr',cx,g.h-16,dim,13);
  }
 };

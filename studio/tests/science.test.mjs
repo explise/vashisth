@@ -1,11 +1,39 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import scenes from '../scenes/science.mjs'
+import {transport} from '../playback.mjs'
 
 const byId=id=>scenes.find(item=>item.id===id)
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-8, a+' differs from '+b)
 const sum=xs=>xs.reduce((a,b)=>a+b,0)
 const check=(id,name,fn)=>test(id+' / '+name,fn)
+
+for(const [id,t,index,params] of [
+  ['bayes',.25,13,{sensitivity:90,falseAlarm:5}],
+  ['distribution',.2508,201,{dice:5,seed:17}]
+])check(id,'step from the visible result after an off-grid seek',()=>{
+  const scene=byId(id)
+  const displayed=t=>{
+    const result=scene.derive(params,t)
+    return result.completed??result.defects/100
+  }
+  const step=(t,kind)=>transport(scene,{...params,t},{playing:true,speed:1},{kind}).state.t
+  assert.equal(displayed(t),index)
+  assert.equal(displayed(step(t,'next')),index+1)
+  assert.equal(displayed(step(t,'previous')),index-1)
+  assert.equal(displayed(step(step(t,'next'),'previous')),index)
+  assert.equal(displayed(step(0,'previous')),0)
+  assert.equal(displayed(step(1,'next')),scene.steps)
+  assert.equal(displayed(step(1,'previous')),scene.steps-1)
+})
+
+check('logistic','growth tick matches initial negative rate to one decimal',()=>{
+  const scene=byId('logistic'),s={capacity:200,initial:220,rate:.1}
+  const labels=[]
+  scene.draw({w:340,h:350,text:label=>labels.push(label),line(){},path(){},dot(){}},s,0)
+  assert.equal(scene.metrics(s,0).Growth,'-2.2/yr')
+  assert.ok(labels.includes('-2.2'))
+})
 
 for(const [label,heat,mass,fraction,temp] of [
   ['initial ice',0,1,0,0],['quarter melted',83.5,1,.25,0],
