@@ -7,7 +7,7 @@ const waiting=new Map();
 const port=Number(process.env.PORT||8321),key=process.env.OPENCODE_API_KEY;
 const session=randomUUID();
 const host='127.0.0.1';
-const files=new Set(['playback.mjs','index.html','style.css','app.mjs','drawing.mjs','catalog.mjs','core.mjs','practice.mjs',
+const files=new Set(['summary.mjs','transfer.mjs','transfer.css','playback.mjs','index.html','style.css','app.mjs','drawing.mjs','catalog.mjs','core.mjs','practice.mjs',
  ...['math','engineering','physics','science','computing'].map(f=>'scenes/'+f+'.mjs'),
  ...['search','circle','flight'].map(f=>'lab/models/'+f+'.mjs')]);
 const headers={'Cache-Control':'no-store','Content-Security-Policy':"default-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'",'X-Content-Type-Options':'nosniff'};

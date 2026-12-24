@@ -2,6 +2,8 @@ import {lessons,lookup} from './catalog.mjs';
 import {defaults,apply,controls,read} from './core.mjs';
 import {graphics} from './drawing.mjs';
 import {shortcut,transport} from './playback.mjs';
+import {summarize} from './summary.mjs';
+import {renderTransfer} from './transfer.mjs';
 import {checks} from './practice.mjs';
 
 const $=q=>document.querySelector(q);
@@ -13,6 +15,34 @@ const canvas=$('canvas'),g=graphics(canvas),input=$('textarea'),thread=$('#threa
 const dialog=$('dialog'),filter=$('#filter'),time=$('#time'),play=$('#play');
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
 let scene,state,frame=0,revision=0,pending=null,pairs=[],gesture=null,bindings=[];
+let undoButton,previous;
+function announce(event){
+ $('#summary').textContent=summarize(scene,state,previous,event);
+ previous={...state};
+}
+function discardUndo(){
+ undoButton?.remove();undoButton=null;
+}
+function receiptFor(before){
+ discardUndo();
+ const receipt=create('div',[scene.title,$('#live').textContent,$('#percent').textContent,
+   ...Object.entries(read(scene,state)).map(([label,value])=>label+' '+value)].join(' · '),'receipt');
+ const button=create('button','Undo');
+ button.setAttribute('aria-label','Undo tutor edit');
+ undoButton=button;
+ button.onclick=()=>{
+   if(button!==undoButton)return;
+   interrupt();discardUndo();
+   $('#speed').value=before.speed;
+   configure(before.lesson,before.state);
+   receipt.append(' · Undone');
+   pairs.push({question:'Undo the last tutor edit.',reply:'Edit undone. Restored '+scene.title+' and paused playback.'});
+   publish('undo');announce('Edit undone. Paused');
+   canvas.focus();
+ };
+ receipt.append(' ',button);
+ return receipt;
+}
 const session=crypto.randomUUID();
 let seq=0,wasPlaying=false,throttle,lastTick=0;
 const rate=()=>Number($('#speed').value);
@@ -72,6 +102,7 @@ function interrupt(){
  }
 }
 function edit(patch,event='edit'){
+ discardUndo();
  const keep=!!frame&&event==='edit';
  interrupt();state=apply(scene,state,patch);if(keep)animate();else draw();publish(event);
 }
@@ -83,23 +114,27 @@ function animate(){
    state.t=clamp(state.t+Math.min(100,Math.max(0,now-last))*Number($('#speed').value)/(1000*scene.duration));
    last=now;
    frame=state.t>=1?0:requestAnimationFrame(tick);draw();
-   if(!frame)publish('ended');
+   if(!frame){publish('ended');announce('Ended')}
    else if(now-lastTick>1000){lastTick=now;publish('tick')}
  }
  tick(last);
 }
 function operate(op){
+ if(op.kind!=='pause')discardUndo();
  const {start,...operation}=op;
  const next=transport(scene,state,{speed:rate(),playing:!!frame||!!start},operation);
  interrupt();state=next.state;$('#speed').value=next.speed;
  if(next.playing)animate();else draw();
  publish(op.kind);
+ const status={next:'Stepped forward',previous:'Stepped back',pause:'Paused',seek:'Seek complete'}[op.kind];
+ if(status)announce(status);
 }
 function step(direction){operate({kind:direction>0?'next':'previous'})}
 play.onclick=()=>operate({kind:frame?'pause':'play'});
 $('#speed').onchange=()=>operate({kind:'speed',value:rate()});
 $('#step').onclick=()=>step(1);$('#back').onclick=()=>step(-1);
 time.oninput=()=>edit({t:Number(time.value)},'seek');
+time.onchange=()=>announce('Seek complete');
 function keys(e){
  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();step(e.key==='ArrowRight'?1:-1)}
  if(e.key===' '){e.preventDefault();play.click()}
@@ -114,6 +149,7 @@ function pointer(e){
    const [,lo,hi,inc]=scene.params[k];
    if(typeof lo==='number')patch[k]=Number(Math.max(lo,Math.min(hi,lo+Math.round((v-lo)/inc)*inc)).toFixed(8));
  }
+ gesture.changed=true;
  edit(patch,'drag');
 }
 canvas.onpointerdown=e=>{
@@ -136,6 +172,7 @@ canvas.onpointermove=e=>{
 canvas.onpointerup=e=>{
  if(gesture?.id!==e.pointerId)return;
  if(gesture.defer&&Math.abs(e.clientY-gesture.y0)<6)pointer(e);
+ if(gesture.changed)announce('Graph adjusted');
  gesture=null;
 };
 canvas.onlostpointercapture=canvas.onpointercancel=e=>{
@@ -155,9 +192,10 @@ function setUpParams(){
      for(const v of lo)control.add(new Option(labels[v]??titleCase(v),v));
    }else{
      Object.assign(control,{type:'range',min:lo,max:hi,step:inc});
-     out=create('output','');title.append(out);
+     out=create('output','');out.setAttribute('aria-live','off');title.append(out);
    }
    control.oninput=()=>edit({[key]:choice?control.value:Number(control.value)});
+   control.onchange=()=>announce('Parameter changed');
    label.append(title,control);$('#params').append(label);
    bindings.push([key,control,out,unit]);
  }
@@ -187,8 +225,9 @@ function practice(){
        el.classList.add('right');
        const next=create('button','Explore next lesson','primary');
        next.onclick=()=>load(lessons[(lessons.indexOf(scene)+1)%lessons.length]);
-       panel.append(next);
        for(const btn of panel.querySelectorAll('.option'))btn.disabled=true;
+       renderTransfer(panel,scene);
+       panel.append(next);
      }
    };
    panel.append(el);
@@ -197,6 +236,7 @@ function practice(){
 }
 function configure(lesson,snapshot){
  const switching=scene&&scene!==lesson;
+ previous=switching?null:state&&{...state};
  scene=lesson;state=snapshot;gesture=null;
  canvas.classList.toggle('horizontal-scrub',scene.id==='flight');
  if(location.hash!=='#'+scene.id){
@@ -217,8 +257,8 @@ function configure(lesson,snapshot){
  draw();
 }
 function load(lesson,event='open'){
- interrupt();pairs=[];thread.replaceChildren();input.value='';$('#speed').value='1';
- configure(lesson,defaults(lesson));bubble(lesson.intro);publish(event);
+ discardUndo();interrupt();pairs=[];thread.replaceChildren();input.value='';$('#speed').value='1';
+ configure(lesson,defaults(lesson));bubble(lesson.intro);publish(event);previous={...state};$('#summary').textContent='';
  window.scrollTo(0,0);
 }
 $('#reset').onclick=()=>load(scene,'reset');
@@ -278,17 +318,19 @@ async function ask(question){
  const interrupted=wasPlaying||!!frame;
  interrupt();draw();bubble(question,'user');
  const el=bubble('Checking the lesson…'),controller=new AbortController();
- const token=revision;pending={controller,el,applied:false};updateSend();
+ const message=create('span',el.textContent,'answer');el.replaceChildren(message);
+ const token=revision;pending={controller,el:message,applied:false};updateSend();
  const current={...snapshot('ask'),interrupted};
  function commit(command){
    const lesson=lookup(command.id);
    const next=apply(lesson,{},command.state);
+   const before={lesson:scene,state:{...state},speed:rate()};
    if(command.speed)$('#speed').value=command.speed;
    configure(lesson,next);
    if(command.play&&!motion.matches)animate();
    pending.applied=true;
-   pending.receipt=[lesson.title,$('#live').textContent,$('#percent').textContent,
-     ...Object.entries(read(lesson,state)).map(([label,value])=>label+' '+value)].join(' · ');
+   el.prepend(receiptFor(before));
+   announce(frame?'Tutor edit. Playing':'Tutor edit. Paused');
    if(innerWidth<=880)window.scrollTo(0,0);
  }
  try{
@@ -307,7 +349,7 @@ async function ask(question){
          if(packet.error)throw Error(packet.error);
          if(packet.ack&&packet.revision===token&&!pending.applied){
            commit(packet.command);
-           el.textContent='Scene updated. Explaining the change…';
+           message.textContent='Scene updated. Explaining the change…';
            const confirmation=await publish('applied',packet.ack);
            if(!confirmation.accepted)throw Error('The lesson has moved on.');
          }
@@ -320,13 +362,12 @@ async function ask(question){
    const {command,reply}=result;
    if(result.revision!==token)throw Error('The lesson changed. Ask again from this point.');
    if(command&&!pending.applied)commit(command);
-   el.textContent=reply+(command?.play&&motion.matches?'\nPress Play or step through the scene.':'');
-   if(pending.receipt)el.prepend(create('div',pending.receipt,'receipt'));
+   message.textContent=reply+(command?.play&&motion.matches?'\nPress Play or step through the scene.':'');
    if(result.evidence)el.append(create('div',result.evidence,'evidence'));
    pairs.push({question:question.slice(0,500),reply:reply.slice(0,900)});
  }catch(error){
    if(controller.signal.aborted)return;
-   el.className='error';el.textContent=error.message+' ';
+   el.className='error';message.textContent=error.message+' ';
    const retry=create('button',pending?.applied?'Explain this state':'Retry');
    const nextQuestion=pending?.applied?'Explain the current scene without changing it.':question;
    retry.onclick=()=>ask(nextQuestion);el.append(retry);
@@ -334,7 +375,7 @@ async function ask(question){
    if(token===revision){pending=null;updateSend();thread.scrollTop=thread.scrollHeight}
  }
 }
-input.oninput=()=>{if(frame||pending){const running=!!frame;interrupt();wasPlaying=running;draw();publish('typing')}updateSend()};
+input.oninput=()=>{if(frame||pending){const running=!!frame;interrupt();wasPlaying=running;draw();publish('typing');if(running)announce('Paused')}updateSend()};
 input.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('form').requestSubmit()}};
 $('form').onsubmit=e=>{
  e.preventDefault();

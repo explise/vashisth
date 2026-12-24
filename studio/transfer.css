@@ -1,0 +1,9 @@
+.transfer{border-top:1px solid var(--line);padding-block:20px;margin-top:20px}
+.transfer strong{color:var(--mint);font-size:14px}
+.transfer h4{font-size:18px;font-weight:550;line-height:1.4;margin:8px 0}
+#exercise .transfer p{margin:12px 0}
+.transfer form{display:flex;gap:8px;padding:4px;border-radius:8px}
+.transfer input{background:transparent;min-width:0;width:100%;padding:8px;border:0}
+.transfer button{flex-shrink:0;background:var(--raised);color:var(--mint);min-height:44px}
+.transfer button:hover{background:var(--mint);color:var(--bg)}
+.transfer-score{font-size:14px}

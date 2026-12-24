@@ -134,4 +134,6 @@ body.focus aside,[hidden]{display:none!important}
 #live{margin-left:auto;font-size:13px;color:var(--dim);white-space:nowrap}
 #live.running{color:var(--mint)}
 @media(max-width:1150px){nav{gap:10px;padding-inline:14px}#live{font-size:12px}}
+#summary{position:absolute;overflow:hidden;width:1px;height:1px;clip-path:inset(50%);white-space:nowrap}
+.receipt button{color:var(--mint);border:1px solid var(--edge);margin:4px 0 0 8px;min-height:36px}
 .receipt{font-size:13px;line-height:1.5;color:var(--mint);padding:0 0 8px;margin:0 0 10px;border-bottom:1px solid var(--line)}

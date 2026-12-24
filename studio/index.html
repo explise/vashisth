@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Explore STEM with interactive experiments, step-by-step controls and a multilingual tutor.">
-<title>Astra Studio</title><link rel="stylesheet" href="/style.css">
+<title>Astra Studio</title><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/transfer.css">
 <script type="module" src="/app.mjs"></script></head>
 <body>
 <header>
@@ -15,12 +15,13 @@
 <div class="title"><h1>Loading lesson…</h1><div id="formula"></div></div>
 <div class="stage"><canvas tabindex="0" aria-describedby="help"></canvas></div>
 <div id="stats"></div>
+<div id="summary" role="status" aria-live="polite" aria-atomic="true"></div>
 <div class="deck">
 <div class="row"><button id="play" aria-label="Play"></button>
 <button id="back" title="One step back" aria-label="One step back"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path fill="currentColor" d="M12 2L4 8L12 14Z M2 2H3.5V14H2Z"/></svg></button>
 <button id="step" title="One step forward" aria-label="One step forward"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path fill="currentColor" d="M4 2L12 8L4 14Z M13 2H14.5V14H13Z"/></svg></button>
 <label for="time" id="progress">Time</label><input type="range" min="0" max="1" step=".0001" id="time">
-<output for="time" id="percent"></output>
+<span id="percent"></span>
 <select id="speed" aria-label="Playback speed"><option value="0.25">¼×</option><option value="0.5">½×</option><option value="1" selected>1×</option><option value="2">2×</option></select></div>
 <div id="params"></div></div>
 </section>

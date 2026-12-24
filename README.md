@@ -12,9 +12,16 @@ The active product lives in studio/. The earlier single-graph Python prototype, 
 4. [Charging a capacitor](http://127.0.0.1:8321/#rc) starts with 2 kΩ, 100 µF and 5 V. One time constant is 0.2 seconds. Compare two capacitances.
 5. [Binary search](http://127.0.0.1:8321/#search) uses the odd numbers 1 through 15. Pick an even target and step through a miss.
 
-Open Lessons to browse all 20. Drag the diagram or use the sliders. With the canvas focused, Space plays or pauses and arrows step through the lesson. Practice gives one conceptual question per scene, a hint and an explanation. The first question in each lesson is a fixed exercise and may specify its own values. Switching manually starts a fresh conversation. Reset clears this lesson's chat. State is local to the tab and is lost on reload.
+Open Lessons to browse all 20. Drag the diagram or use the sliders. With the canvas focused, Space plays or pauses and arrows step through the lesson. Practice gives one conceptual question per scene, a hint and an explanation. The first question in each lesson is a fixed exercise and may specify its own values. Switching manually starts a fresh conversation. Reset clears this lesson's chat. The scene and chat reset on reload.
+
+After the conceptual check, projectile motion, derivatives and binary search each offer two more problems. Try each one independently, then retry after a hint if needed. The score separates first attempts from retries. Only outcome categories persist in sessionStorage for this tab. Practice saves no answers, identity or chat.
+
+The [Orca walkthrough](studio/tests/screen-reader.md) records keyboard navigation and spoken summaries with reduced motion enabled.
 
 ## Live editing and playback
+
+- Choose Undo on the latest tutor receipt to restore the previous lesson, controls, position and speed while paused. The conversation stays in place. Manual graph changes invalidate Undo.
+- Recognized claims about playback, projectile phase and complementary ranges use computed observations. Unfamiliar wording and other free-form answers can still contain errors. An ambiguous branch rotation with a three-leaf tree prompts a clarification before the tutor interprets graph labels.
 
 - Try “Set my launch angle to 55 degrees and pause at the apex.” Then ask “What just changed?” or “Switch to sine with point A at 1, gap 0.5 and play it at half speed.”
 - The short commands `pause`, `resume`, `replay`, `next step`, `previous step`, `go to 50%`, `slower` and `play at 0.5x` run locally. Dragging or typing pauses playback. Moving a parameter slider during playback keeps the scene moving.
@@ -35,10 +42,11 @@ Open Lessons to browse all 20. Drag the diagram or use the sliders. With the can
 Run from the Astra directory. The offline tests need no API calls.
 
 ```sh
-node --test --test-isolation=none studio/tests/*.test.mjs
+node --test --test-isolation=none studio/tests/*.test.mjs lab/tests/*.test.mjs
 node studio/tests/evaluate.mjs
 python3 studio/tests/browser.py
 python3 studio/tests/interactions.py
+python3 studio/tests/learner.py
 ```
 
 The browser checks need a running Studio server, Python Playwright and Chromium. The generated evaluation.json contains 300 parameterized tasks, including hints, metric reading, control changes and missing inputs. The offline checks verify reference states, not the correctness of 300 tutor responses.
@@ -50,6 +58,7 @@ node studio/tests/live.mjs --live
 node studio/tests/audit.mjs --live
 python3 studio/tests/browser.py --live
 python3 studio/tests/live-controls.py --live
+python3 studio/tests/live-narration.py --live
 ```
 
 live.mjs checks expected scene selection and curve where specified. audit.mjs records answers to 30 STEM questions from lab/undergraduate/cases.tsv for review. The original cases include advanced material beyond the visual catalog. A correct route does not guarantee a correct answer.
