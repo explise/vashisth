@@ -13,18 +13,36 @@ export function frame(input){
   const {id,session,seq,revision,playing,speed,event}=input;
   return {id,session,seq,revision,playing,speed,event,state:apply(scene,{},input.state)};
 }
-export function receive(input){
+export function receive(input,waiting){
   const next=frame(input);
   const prior=clients.get(next.session);
-  if(prior?.latest.seq>=next.seq)return {accepted:false};
+  const latest=prior?.latest;
+  const late=latest?.seq>=next.seq;
+  const pending=next.event==='applied'?waiting?.get(input.ack):null;
+  if(next.event==='applied'){
+    if(!pending||pending.session!==next.session||pending.revision!==next.revision||
+       next.seq<=pending.seq||pending.command.id!==next.id||pending.speed!==next.speed||
+       (next.playing&&!pending.command.play)||
+       Object.keys(pending.command.state).some(k=>pending.command.state[k]!==next.state[k]))return {accepted:false};
+  }
+  // Only automatic playback can overtake a pending confirmation. Never rewind the live frame.
+  if(latest?.revision>next.revision||late&&(!pending||latest.seq===next.seq||
+     latest.revision!==next.revision||latest.id!==next.id||!next.playing||
+     !['tick','ended'].includes(latest.event)||latest.speed!==next.speed||
+     Object.keys(next.state).some(k=>k==='t'?latest.state.t<next.state.t:latest.state[k]!==next.state[k])))
+    return {accepted:false};
   let history=prior?.history||[];
   if(next.event==='open'||next.event==='reset')history=[];
   if(next.event!=='tick'){
     if(next.event===history.at(-1)?.event&&['edit','drag','seek'].includes(next.event))history=history.slice(0,-1);
-    history=[...history.slice(-7),next];
+    history=[...history,next].sort((a,b)=>a.seq-b.seq).slice(-8);
   }
   clients.delete(next.session);
-  clients.set(next.session,{latest:next,history,at:Date.now()});
+  clients.set(next.session,{latest:late?latest:next,history,at:Date.now()});
+  if(pending){
+    waiting.delete(input.ack);
+    pending.finish(next);
+  }
   if(clients.size>64)clients.delete(clients.keys().next().value);
   return {accepted:true,seq:next.seq};
 }

@@ -2,7 +2,7 @@ import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
 import {randomUUID} from 'node:crypto';
 import {requestData,teach} from './tutor.mjs';
-import {receive,frame} from './harness.mjs';
+import {receive} from './harness.mjs';
 const waiting=new Map();
 const port=Number(process.env.PORT||8321),key=process.env.OPENCODE_API_KEY;
 const session=randomUUID();
@@ -48,12 +48,11 @@ createServer(async(req,res)=>{
    for await(const part of req){length+=part.length;if(length>40000)return send(413,{});parts.push(part)}
    const body=JSON.parse(Buffer.concat(parts).toString());
    if(req.url==='/frame'){
-     const result=receive(body);
-     if(result.accepted&&body.event==='applied'&&body.ack)waiting.get(body.ack)?.(frame(body));
-     return send(200,result);
+     return send(200,receive(body,waiting));
    }
    data=requestData(body);
    data.session=body.frame?.session;
+   data.seq=body.frame?.seq;
  }catch{return send(400,{error:'This lesson state is invalid. Reset and retry.'})}
  const controller=new AbortController();
  res.on('close',()=>controller.abort());
@@ -71,11 +70,8 @@ createServer(async(req,res)=>{
    const cancel=()=>finish(null);
    const timer=setTimeout(cancel,7000);
    controller.signal.addEventListener('abort',cancel,{once:true});
-   waiting.set(ack,f=>{
-     if(f.session!==data.session||f.revision!==data.revision||f.id!==command.id||
-       Object.keys(command.state).some(k=>command.state[k]!==f.state[k]))return cancel();
-     finish(f);
-   });
+   waiting.set(ack,{session:data.session,seq:data.seq,revision:data.revision,
+     speed:command.speed??data.playback.speed,command,finish});
    res.writeHead(200,{...headers,'Content-Type':'application/x-ndjson'});
    write({ack,command,revision:data.revision});
  });
