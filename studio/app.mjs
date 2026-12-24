@@ -203,6 +203,34 @@ function setUpParams(){
 function bubble(text,cls=''){
  const el=create('article',text,cls);thread.append(el);thread.scrollTop=thread.scrollHeight;return el;
 }
+function showDetail(value){
+  if(value===undefined||value===null)return '';
+  if(Array.isArray(value))return value.map(showDetail).join('; ');
+  if(typeof value==='object')return Object.entries(value).map(([k,v])=>k+': '+showDetail(v)).join(' · ');
+  return String(value);
+}
+function checkPanels(checks){
+  const wrap=create('div','','checks');
+  for(const c of checks){
+    if(!c)continue;
+    const details=document.createElement('details');
+    details.className='check'+(c.verified?' verified':' unverified');
+    const summary=create('summary',c.verified?'Checked calculation':'Not verified · inputs and limits');
+    details.append(summary);
+    const list=create('dl','');
+    const add=(term,value)=>{
+      const text=showDetail(value);
+      if(!text)return;
+      list.append(create('dt',term),create('dd',text));
+    };
+    if(c.kind)add('Kind',c.kind);
+    add('Inputs',c.inputs);add('Normalized',c.normalized);add('Formula',c.formula);
+    add('Substitution',c.substitution);add('Units',c.units);add('Rounding',c.rounding);
+    add('Assumptions',c.assumptions);add('Limits',c.limits);add('Undefined ratios',c.undefinedRatios);
+    details.append(list);wrap.append(details);
+  }
+  return wrap;
+}
 function tab(quiz){
  $('#exercise').hidden=!quiz;$('#chat').hidden=quiz;
  $('#ask').setAttribute('aria-pressed',!quiz);$('#quiz').setAttribute('aria-pressed',quiz);
@@ -364,6 +392,7 @@ async function ask(question){
    if(command&&!pending.applied)commit(command);
    message.textContent=reply+(command?.play&&motion.matches?'\nPress Play or step through the scene.':'');
    if(result.evidence)el.append(create('div',result.evidence,'evidence'));
+   if(Array.isArray(result.checks)&&result.checks.length)el.append(checkPanels(result.checks));
    pairs.push({question:question.slice(0,500),reply:reply.slice(0,900)});
  }catch(error){
    if(controller.signal.aborted)return;

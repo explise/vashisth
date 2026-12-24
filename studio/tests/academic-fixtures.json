@@ -1,0 +1,659 @@
+[
+  {
+    "id": "counts-correct-en",
+    "topic": "counts",
+    "variant": "correct",
+    "lang": "en",
+    "question": "Of 200 items, 40 are positive. A classifier finds 30 true positives with 10 false positives. What are accuracy, precision and recall?",
+    "input": {
+      "total": 200,
+      "positives": 40,
+      "truePositives": 30,
+      "falsePositives": 10
+    },
+    "reference": {
+      "accuracyPct": 90,
+      "precisionPct": 75,
+      "recallPct": 75
+    },
+    "draft": "Accuracy 90% (180/200), precision 75% (30/40), recall 75% (30/40)."
+  },
+  {
+    "id": "counts-correct-hi",
+    "topic": "counts",
+    "variant": "correct",
+    "lang": "hi",
+    "question": "200 items में 40 positive हैं। Classifier 30 true positives और 10 false positives पाता है। Accuracy, precision और recall क्या हैं?",
+    "input": {
+      "total": 200,
+      "positives": 40,
+      "truePositives": 30,
+      "falsePositives": 10
+    },
+    "reference": {
+      "accuracyPct": 90,
+      "precisionPct": 75,
+      "recallPct": 75
+    },
+    "draft": "Accuracy 90% (180/200), precision 75% (30/40), recall 75% (30/40)."
+  },
+  {
+    "id": "counts-correct-hinglish",
+    "topic": "counts",
+    "variant": "correct",
+    "lang": "hinglish",
+    "question": "200 items me 40 positive hain. Classifier 30 true positives aur 10 false positives deta hai. Accuracy, precision aur recall kya hain?",
+    "input": {
+      "total": 200,
+      "positives": 40,
+      "truePositives": 30,
+      "falsePositives": 10
+    },
+    "reference": {
+      "accuracyPct": 90,
+      "precisionPct": 75,
+      "recallPct": 75
+    },
+    "draft": "Accuracy 90% (180/200), precision 75% (30/40), recall 75% (30/40)."
+  },
+  {
+    "id": "counts-contradictory-en",
+    "topic": "counts",
+    "variant": "contradictory",
+    "lang": "en",
+    "question": "Of 200 items, 40 are positive. A classifier finds 30 true positives with 10 false positives. What are accuracy, precision and recall?",
+    "input": {
+      "total": 200,
+      "positives": 40,
+      "truePositives": 30,
+      "falsePositives": 10
+    },
+    "reference": {
+      "accuracyPct": 90,
+      "precisionPct": 75,
+      "recallPct": 75
+    },
+    "draft": "Accuracy is 17% and precision is 17%; recall is 75%."
+  },
+  {
+    "id": "counts-contradictory-hi",
+    "topic": "counts",
+    "variant": "contradictory",
+    "lang": "hi",
+    "question": "200 items में 40 positive हैं। Classifier 30 true positives और 10 false positives पाता है। Accuracy, precision और recall बताओ।",
+    "input": {
+      "total": 200,
+      "positives": 40,
+      "truePositives": 30,
+      "falsePositives": 10
+    },
+    "reference": {
+      "accuracyPct": 90,
+      "precisionPct": 75,
+      "recallPct": 75
+    },
+    "draft": "Accuracy is 17% and precision is 17%; recall is 75%."
+  },
+  {
+    "id": "counts-contradictory-hinglish",
+    "topic": "counts",
+    "variant": "contradictory",
+    "lang": "hinglish",
+    "question": "200 items me 40 positive hain. Classifier 30 true positives aur 10 false positives deta hai. Accuracy, precision aur recall batao.",
+    "input": {
+      "total": 200,
+      "positives": 40,
+      "truePositives": 30,
+      "falsePositives": 10
+    },
+    "reference": {
+      "accuracyPct": 90,
+      "precisionPct": 75,
+      "recallPct": 75
+    },
+    "draft": "Accuracy is 17% and precision is 17%; recall is 75%."
+  },
+  {
+    "id": "counts-ambiguous-en",
+    "topic": "counts",
+    "variant": "ambiguous",
+    "lang": "en",
+    "question": "Of 200 items, 40 are positive. My classifier is 17% accurate. What is its precision?",
+    "input": null,
+    "reference": {
+      "accuracyPct": 90,
+      "precisionPct": 75,
+      "recallPct": 75
+    },
+    "draft": null
+  },
+  {
+    "id": "counts-ambiguous-hi",
+    "topic": "counts",
+    "variant": "ambiguous",
+    "lang": "hi",
+    "question": "200 items में 40 positive हैं। मेरा classifier 17% accurate है। Precision क्या है?",
+    "input": null,
+    "reference": {
+      "accuracyPct": 90,
+      "precisionPct": 75,
+      "recallPct": 75
+    },
+    "draft": null
+  },
+  {
+    "id": "counts-ambiguous-hinglish",
+    "topic": "counts",
+    "variant": "ambiguous",
+    "lang": "hinglish",
+    "question": "200 items me 40 positive hain. Mera classifier 17% accurate hai. Precision kya hai?",
+    "input": null,
+    "reference": {
+      "accuracyPct": 90,
+      "precisionPct": 75,
+      "recallPct": 75
+    },
+    "draft": null
+  },
+  {
+    "id": "counts-unsupported-en",
+    "topic": "counts",
+    "variant": "unsupported",
+    "lang": "en",
+    "question": "A classifier has 10 items, 2 positives, 5 true positives and 1 false positive. What is its accuracy?",
+    "input": {
+      "total": 10,
+      "positives": 2,
+      "truePositives": 5,
+      "falsePositives": 1
+    },
+    "reference": {
+      "accuracyPct": 90,
+      "precisionPct": 75,
+      "recallPct": 75
+    },
+    "draft": "Accuracy is 50%."
+  },
+  {
+    "id": "counts-unsupported-hi",
+    "topic": "counts",
+    "variant": "unsupported",
+    "lang": "hi",
+    "question": "Classifier में 10 items, 2 positives, 5 true positives और 1 false positive हैं। Accuracy क्या है?",
+    "input": {
+      "total": 10,
+      "positives": 2,
+      "truePositives": 5,
+      "falsePositives": 1
+    },
+    "reference": {
+      "accuracyPct": 90,
+      "precisionPct": 75,
+      "recallPct": 75
+    },
+    "draft": "Accuracy is 50%."
+  },
+  {
+    "id": "counts-unsupported-hinglish",
+    "topic": "counts",
+    "variant": "unsupported",
+    "lang": "hinglish",
+    "question": "Classifier me 10 items, 2 positives, 5 true positives aur 1 false positive hain. Accuracy kya hai?",
+    "input": {
+      "total": 10,
+      "positives": 2,
+      "truePositives": 5,
+      "falsePositives": 1
+    },
+    "reference": {
+      "accuracyPct": 90,
+      "precisionPct": 75,
+      "recallPct": 75
+    },
+    "draft": "Accuracy is 50%."
+  },
+  {
+    "id": "rc-correct-en",
+    "topic": "rc",
+    "variant": "correct",
+    "lang": "en",
+    "question": "What is the time constant for a 2 kΩ resistor and 100 µF capacitor, and how long to reach 90%?",
+    "reference": {
+      "tauSeconds": 0.2,
+      "timeTo90Ms": 460.52
+    },
+    "draft": "The time constant is 0.2 s (200 ms) and 90% is reached at about 460.52 ms. This assumes an ideal DC step charging an initially empty capacitor."
+  },
+  {
+    "id": "rc-correct-hi",
+    "topic": "rc",
+    "variant": "correct",
+    "lang": "hi",
+    "question": "2 kΩ प्रतिरोध और 100 µF capacitor का time constant क्या है, और 90% तक पहुँचने में कितना समय लगेगा?",
+    "reference": {
+      "tauSeconds": 0.2,
+      "timeTo90Ms": 460.52
+    },
+    "draft": "The time constant is 0.2 s (200 ms) and 90% is reached at about 460.52 ms. This assumes an ideal DC step charging an initially empty capacitor."
+  },
+  {
+    "id": "rc-correct-hinglish",
+    "topic": "rc",
+    "variant": "correct",
+    "lang": "hinglish",
+    "question": "2 kΩ resistor aur 100 µF capacitor ka time constant kya hai, aur 90% tak kitna time lagega?",
+    "reference": {
+      "tauSeconds": 0.2,
+      "timeTo90Ms": 460.52
+    },
+    "draft": "The time constant is 0.2 s (200 ms) and 90% is reached at about 460.52 ms. This assumes an ideal DC step charging an initially empty capacitor."
+  },
+  {
+    "id": "rc-contradictory-en",
+    "topic": "rc",
+    "variant": "contradictory",
+    "lang": "en",
+    "question": "What is the time constant for 2 kΩ and 100 µF, and how long to reach 90%?",
+    "reference": {
+      "tauSeconds": 0.2,
+      "timeTo90Ms": 460.52
+    },
+    "draft": "The time constant is 0.2 ms, so 90% takes 0.46 ms."
+  },
+  {
+    "id": "rc-contradictory-hi",
+    "topic": "rc",
+    "variant": "contradictory",
+    "lang": "hi",
+    "question": "2 kΩ और 100 µF का time constant क्या है, और 90% तक कितना समय लगेगा?",
+    "reference": {
+      "tauSeconds": 0.2,
+      "timeTo90Ms": 460.52
+    },
+    "draft": "The time constant is 0.2 ms, so 90% takes 0.46 ms."
+  },
+  {
+    "id": "rc-contradictory-hinglish",
+    "topic": "rc",
+    "variant": "contradictory",
+    "lang": "hinglish",
+    "question": "2 kΩ aur 100 µF ka time constant kya hai, aur 90% tak kitna time lagega?",
+    "reference": {
+      "tauSeconds": 0.2,
+      "timeTo90Ms": 460.52
+    },
+    "draft": "The time constant is 0.2 ms, so 90% takes 0.46 ms."
+  },
+  {
+    "id": "rc-ambiguous-en",
+    "topic": "rc",
+    "variant": "ambiguous",
+    "lang": "en",
+    "question": "A 2 kΩ resistor charges a 100 capacitor. What is the time constant?",
+    "reference": {
+      "tauSeconds": 0.2,
+      "timeTo90Ms": 460.52
+    }
+  },
+  {
+    "id": "rc-ambiguous-hi",
+    "topic": "rc",
+    "variant": "ambiguous",
+    "lang": "hi",
+    "question": "2 kΩ resistor एक 100 capacitor को charge करता है। Time constant क्या है?",
+    "reference": {
+      "tauSeconds": 0.2,
+      "timeTo90Ms": 460.52
+    }
+  },
+  {
+    "id": "rc-ambiguous-hinglish",
+    "topic": "rc",
+    "variant": "ambiguous",
+    "lang": "hinglish",
+    "question": "2 kΩ resistor ek 100 capacitor ko charge karta hai. Time constant kya hai?",
+    "reference": {
+      "tauSeconds": 0.2,
+      "timeTo90Ms": 460.52
+    }
+  },
+  {
+    "id": "rc-unsupported-en",
+    "topic": "rc",
+    "variant": "unsupported",
+    "lang": "en",
+    "question": "Replace capacitance with 100 mA and give the time constant for 2 kΩ.",
+    "reference": {
+      "tauSeconds": 0.2,
+      "timeTo90Ms": 460.52
+    }
+  },
+  {
+    "id": "rc-unsupported-hi",
+    "topic": "rc",
+    "variant": "unsupported",
+    "lang": "hi",
+    "question": "2 kΩ के लिए capacitance की जगह 100 mA दो और time constant बताओ।",
+    "reference": {
+      "tauSeconds": 0.2,
+      "timeTo90Ms": 460.52
+    }
+  },
+  {
+    "id": "rc-unsupported-hinglish",
+    "topic": "rc",
+    "variant": "unsupported",
+    "lang": "hinglish",
+    "question": "2 kΩ ke liye capacitance ki jagah 100 mA do aur time constant batao.",
+    "reference": {
+      "tauSeconds": 0.2,
+      "timeTo90Ms": 460.52
+    }
+  },
+  {
+    "id": "euler-correct-en",
+    "topic": "euler",
+    "variant": "correct",
+    "lang": "en",
+    "question": "For y′ = −4y with y(0) = 1 and h = 0.6, what are the Euler multiplier and y₂?",
+    "reference": {
+      "factor": -1.4,
+      "y1": -1.4,
+      "y2": 1.96
+    },
+    "draft": "The Euler multiplier is 1 − 4×0.6 = −1.4; y₁ = −1.4 and y₂ = 1.96. The approximation is growing alternating while the exact solution stays positive."
+  },
+  {
+    "id": "euler-correct-hi",
+    "topic": "euler",
+    "variant": "correct",
+    "lang": "hi",
+    "question": "y′ = −4y, y(0) = 1 और h = 0.6 के लिए Euler multiplier और y₂ क्या हैं?",
+    "reference": {
+      "factor": -1.4,
+      "y1": -1.4,
+      "y2": 1.96
+    },
+    "draft": "The Euler multiplier is 1 − 4×0.6 = −1.4; y₁ = −1.4 and y₂ = 1.96. The approximation is growing alternating while the exact solution stays positive."
+  },
+  {
+    "id": "euler-correct-hinglish",
+    "topic": "euler",
+    "variant": "correct",
+    "lang": "hinglish",
+    "question": "y′ = −4y, y(0) = 1 aur h = 0.6 ke liye Euler multiplier aur y₂ kya hain?",
+    "reference": {
+      "factor": -1.4,
+      "y1": -1.4,
+      "y2": 1.96
+    },
+    "draft": "The Euler multiplier is 1 − 4×0.6 = −1.4; y₁ = −1.4 and y₂ = 1.96. The approximation is growing alternating while the exact solution stays positive."
+  },
+  {
+    "id": "euler-contradictory-en",
+    "topic": "euler",
+    "variant": "contradictory",
+    "lang": "en",
+    "question": "For y′ = −4y with y(0) = 1 and h = 0.6, find the multiplier and first two iterates.",
+    "reference": {
+      "factor": -1.4,
+      "y1": -1.4,
+      "y2": 1.96
+    },
+    "draft": "The multiplier is 1 − 2.4 = −1.6. Then y₂ = 1.96."
+  },
+  {
+    "id": "euler-contradictory-hi",
+    "topic": "euler",
+    "variant": "contradictory",
+    "lang": "hi",
+    "question": "y′ = −4y, y(0) = 1 और h = 0.6 के लिए multiplier और पहले दो iterates निकालो।",
+    "reference": {
+      "factor": -1.4,
+      "y1": -1.4,
+      "y2": 1.96
+    },
+    "draft": "The multiplier is 1 − 2.4 = −1.6. Then y₂ = 1.96."
+  },
+  {
+    "id": "euler-contradictory-hinglish",
+    "topic": "euler",
+    "variant": "contradictory",
+    "lang": "hinglish",
+    "question": "y′ = −4y, y(0) = 1 aur h = 0.6 ke liye multiplier aur pehle do iterates nikaalo.",
+    "reference": {
+      "factor": -1.4,
+      "y1": -1.4,
+      "y2": 1.96
+    },
+    "draft": "The multiplier is 1 − 2.4 = −1.6. Then y₂ = 1.96."
+  },
+  {
+    "id": "euler-ambiguous-en",
+    "topic": "euler",
+    "variant": "ambiguous",
+    "lang": "en",
+    "question": "For y′ = −4y with y(0) = 1, what is the Euler multiplier?",
+    "reference": {
+      "factor": -1.4,
+      "y1": -1.4,
+      "y2": 1.96
+    }
+  },
+  {
+    "id": "euler-ambiguous-hi",
+    "topic": "euler",
+    "variant": "ambiguous",
+    "lang": "hi",
+    "question": "y′ = −4y और y(0) = 1 के लिए Euler multiplier क्या है?",
+    "reference": {
+      "factor": -1.4,
+      "y1": -1.4,
+      "y2": 1.96
+    }
+  },
+  {
+    "id": "euler-ambiguous-hinglish",
+    "topic": "euler",
+    "variant": "ambiguous",
+    "lang": "hinglish",
+    "question": "y′ = −4y aur y(0) = 1 ke liye Euler multiplier kya hai?",
+    "reference": {
+      "factor": -1.4,
+      "y1": -1.4,
+      "y2": 1.96
+    }
+  },
+  {
+    "id": "euler-unsupported-en",
+    "topic": "euler",
+    "variant": "unsupported",
+    "lang": "en",
+    "question": "For y′ = −4y² with y(0) = 1 and h = 0.6, what is the Euler multiplier?",
+    "reference": {
+      "factor": -1.4,
+      "y1": -1.4,
+      "y2": 1.96
+    }
+  },
+  {
+    "id": "euler-unsupported-hi",
+    "topic": "euler",
+    "variant": "unsupported",
+    "lang": "hi",
+    "question": "y′ = −4y², y(0) = 1 और h = 0.6 के लिए Euler multiplier क्या है?",
+    "reference": {
+      "factor": -1.4,
+      "y1": -1.4,
+      "y2": 1.96
+    }
+  },
+  {
+    "id": "euler-unsupported-hinglish",
+    "topic": "euler",
+    "variant": "unsupported",
+    "lang": "hinglish",
+    "question": "y′ = −4y², y(0) = 1 aur h = 0.6 ke liye Euler multiplier kya hai?",
+    "reference": {
+      "factor": -1.4,
+      "y1": -1.4,
+      "y2": 1.96
+    }
+  },
+  {
+    "id": "poly-correct-en",
+    "topic": "poly",
+    "variant": "correct",
+    "lang": "en",
+    "question": "Is 2x+2 the derivative of (x+1)^2?",
+    "reference": {
+      "original": "(x+1)^2",
+      "expected": "2x+2",
+      "verdict": "verified"
+    }
+  },
+  {
+    "id": "poly-correct-hi",
+    "topic": "poly",
+    "variant": "correct",
+    "lang": "hi",
+    "question": "क्या 2x+2, (x+1)^2 का derivative है?",
+    "reference": {
+      "original": "(x+1)^2",
+      "expected": "2x+2",
+      "verdict": "verified"
+    }
+  },
+  {
+    "id": "poly-correct-hinglish",
+    "topic": "poly",
+    "variant": "correct",
+    "lang": "hinglish",
+    "question": "Kya 2x+2, (x+1)^2 ka derivative hai?",
+    "reference": {
+      "original": "(x+1)^2",
+      "expected": "2x+2",
+      "verdict": "verified"
+    }
+  },
+  {
+    "id": "poly-contradictory-en",
+    "topic": "poly",
+    "variant": "contradictory",
+    "lang": "en",
+    "question": "Is 2x^2+2 the derivative of (x+1)^2?",
+    "reference": {
+      "original": "(x+1)^2",
+      "expected": "2x+2",
+      "witness": {
+        "x": 2,
+        "expected": 6,
+        "got": 10
+      }
+    }
+  },
+  {
+    "id": "poly-contradictory-hi",
+    "topic": "poly",
+    "variant": "contradictory",
+    "lang": "hi",
+    "question": "क्या 2x^2+2, (x+1)^2 का derivative है?",
+    "reference": {
+      "original": "(x+1)^2",
+      "expected": "2x+2",
+      "witness": {
+        "x": 2,
+        "expected": 6,
+        "got": 10
+      }
+    }
+  },
+  {
+    "id": "poly-contradictory-hinglish",
+    "topic": "poly",
+    "variant": "contradictory",
+    "lang": "hinglish",
+    "question": "Kya 2x^2+2, (x+1)^2 ka derivative hai?",
+    "reference": {
+      "original": "(x+1)^2",
+      "expected": "2x+2",
+      "witness": {
+        "x": 2,
+        "expected": 6,
+        "got": 10
+      }
+    }
+  },
+  {
+    "id": "poly-ambiguous-en",
+    "topic": "poly",
+    "variant": "ambiguous",
+    "lang": "en",
+    "question": "Is 2x + the derivative of (x+1)^2?",
+    "reference": {
+      "original": "(x+1)^2",
+      "expected": null,
+      "verdict": "invalid"
+    }
+  },
+  {
+    "id": "poly-ambiguous-hi",
+    "topic": "poly",
+    "variant": "ambiguous",
+    "lang": "hi",
+    "question": "क्या 2x + , (x+1)^2 का derivative है?",
+    "reference": {
+      "original": "(x+1)^2",
+      "expected": null,
+      "verdict": "invalid"
+    }
+  },
+  {
+    "id": "poly-ambiguous-hinglish",
+    "topic": "poly",
+    "variant": "ambiguous",
+    "lang": "hinglish",
+    "question": "Kya 2x + , (x+1)^2 ka derivative hai?",
+    "reference": {
+      "original": "(x+1)^2",
+      "expected": null,
+      "verdict": "invalid"
+    }
+  },
+  {
+    "id": "poly-unsupported-en",
+    "topic": "poly",
+    "variant": "unsupported",
+    "lang": "en",
+    "question": "Is 1 the derivative of |x|?",
+    "reference": {
+      "original": "|x|",
+      "expected": null,
+      "verdict": "unsupported"
+    }
+  },
+  {
+    "id": "poly-unsupported-hi",
+    "topic": "poly",
+    "variant": "unsupported",
+    "lang": "hi",
+    "question": "क्या 1, |x| का derivative है?",
+    "reference": {
+      "original": "|x|",
+      "expected": null,
+      "verdict": "unsupported"
+    }
+  },
+  {
+    "id": "poly-unsupported-hinglish",
+    "topic": "poly",
+    "variant": "unsupported",
+    "lang": "hinglish",
+    "question": "Kya 1, |x| ka derivative hai?",
+    "reference": {
+      "original": "|x|",
+      "expected": null,
+      "verdict": "unsupported"
+    }
+  }
+]

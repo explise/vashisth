@@ -130,7 +130,14 @@ body.focus aside,[hidden]{display:none!important}
  #list{row-gap:8px}
 }
 @media(max-width:880px){#params label:nth-child(5):last-child{grid-column:1/-1}}
-.evidence{margin-top:12px;border-left:2px solid var(--mint);padding:6px 12px;color:var(--mint);font-size:15px}
+.evidence{margin-top:12px;border-left:2px solid var(--mint);padding:6px 12px;color:var(--mint);font-size:15px;white-space:pre-wrap}
+.checks{margin-top:10px}
+.check{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--inset);font-size:13px}
+.check summary{cursor:pointer;color:var(--mint);font-weight:600}
+.check.unverified summary{color:var(--gold)}
+.check dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 10px;margin:8px 0 2px}
+.check dt{color:var(--dim)}
+.check dd{margin:0;overflow-wrap:anywhere;color:var(--ink)}
 #live{margin-left:auto;font-size:13px;color:var(--dim);white-space:nowrap}
 #live.running{color:var(--mint)}
 @media(max-width:1150px){nav{gap:10px;padding-inline:14px}#live{font-size:12px}}

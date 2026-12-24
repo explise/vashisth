@@ -1,5 +1,12 @@
 import {groundedReply} from './narration.mjs';
 import {classification,wantsCounts,explicitCounts} from './metrics.mjs';
+import {
+  countsCheck, countsEvidence, groundCountReply,
+  rcCheck, groundRcReply, rcEvidence,
+  parseEulerQuestion, groundEulerReply, eulerEvidence,
+  parseDerivativePrompt, polyCheck, canonicalPolyReply,
+  verifyQuestion, evidenceFor, checkDetails
+} from './verification.mjs';
 import {observe} from './observations.mjs';
 import { action,apply,record,schema } from './core.mjs';
 import { lessons,lookup } from './catalog.mjs';
@@ -92,11 +99,53 @@ function flightControls(id,question){
 export async function teach(data,complete,confirm){
   const {id,state,history,question,revision}=data;
   const tree=branchRotation(question,history.at(-1));
-  if(tree)return {...tree,revision,command:null,evidence:''};
+  if(tree)return {...tree,revision,command:null,evidence:'',checks:[]};
   let plan,command=null;
   const query={active:id,question,currentValues:state,playback:data.playback,lastTurn:history.at(-1)};
   const mathPlot=/\b(point [ab]|secant|tangent|gap|derivative)\b/i.test(question)&&/\b(sin|cos|sine|cosine|square|cube|parabola)\b/i.test(question);
   const instructions=mathPlot?guide+' The student is referring to the derivative graph with named points, even if another lesson is currently active. Use its field names from the catalog.':guide;
+
+  // Local calculations whose answer should never be contradicted by the model.
+  const local=verifyQuestion(question,id);
+  let check=null;
+  if(local && local.kind !== 'counts-pending'){
+    if(local.topic==='poly' || local.kind==='poly'){
+      check={...local,topic:'poly',kind:'poly'};
+      return {revision,mode:'answer',command:null,reply:canonicalPolyReply(check),evidence:'',
+        checks:[checkDetails(check)].filter(Boolean)};
+    }
+    if(local.status==='clarify'||local.status==='unsupported'){
+      const detail=checkDetails(local);
+      return {revision,mode:local.status==='unsupported'?'unsupported':'clarify',command:null,reply:local.message,evidence:'',
+        checks:detail?[detail]:[]};
+    }
+    if(local.status==='ok'){
+      check=local;
+      const input={question,history,task:modes.answer,verification:{
+        kind:local.kind??local.topic, normalized:local.normalized??{factor:local.factor,iterates:local.iterates},
+        formula:local.formula, assumptions:local.assumptions || []
+      }};
+      if(local.kind==='rc'){
+        input.verified={timeConstantSeconds:local.tauSeconds,
+          timeToTargetSeconds:local.timeToTargetSeconds};
+      }else{
+        input.verified={multiplier:local.factor,iterates:local.iterates.slice(0,3)};
+      }
+      let answer=await complete(teacher,input,1100);
+      if(typeof answer?.reply==='string'){
+        const checked=await complete(teacher+`
+You are checking a draft before a student sees it. Speak to the original student, never to the draft author. Do not open with yes or no. If verified numbers are provided, preserve them exactly. Re-solve independently from the question. Check every number against the givens, signs, units and sum constraints. Respect hint-only questions. Return just the final best student-facing reply as {"reply":"..."} with no review comments.`,{question,history,draft:answer.reply,verified:input.verified},1200);
+        if(typeof checked?.reply==='string'&&checked.reply.trim())answer=checked;
+      }
+      if(!record(answer)||typeof answer.reply!=='string'||!answer.reply.trim())throw Error('Empty answer');
+      const grounded=local.kind==='rc'?groundRcReply(answer.reply,local):groundEulerReply(answer.reply,local);
+      const evidence=local.hintOnly?'':evidenceFor(local);
+      return {revision,mode:'answer',command:null,
+        reply:groundedReply(grounded.reply.trim(),input).slice(0,4400),
+        evidence, checks:local.hintOnly?[]:[checkDetails(local)].filter(Boolean)};
+    }
+  }
+
   const raw=flightControls(id,question)??await complete(instructions,query,220);
   try{
     plan=raw;
@@ -108,6 +157,26 @@ export async function teach(data,complete,confirm){
     try{command=resolve(data,retry);plan=retry}catch{command=null}
   }
   const mode=plan.mode==='transport'?'simulate':plan.mode;
+  if(mode==='answer'&&wantsCounts(question)){
+    const counts=explicitCounts(question)??await complete('Extract only explicit raw binary classification counts as JSON {total,positives,truePositives,falsePositives} from the question. positives = actual positives, truePositives = correctly detected positives. If any value is ambiguous, a percentage, or absent, return {}.',{question},130);
+    const present=record(counts)&&['total','positives','truePositives','falsePositives'].every(k=>Number.isFinite(counts[k]));
+    if(!present){
+      const detail={kind:'counts',status:'clarify',verified:false,inputs:{},limits:['Raw counts were missing or ambiguous.']};
+      return {revision,mode:'clarify',command:null,
+        reply:'To check a classification result I need the raw counts: total items, actual positives, true positives (correctly detected positives) and false positives (false alarms). Which values are given?',
+        evidence:'',checks:[detail]};
+    }
+    try{
+      const candidate=countsCheck(counts);
+      check=candidate;
+      input.verified=candidate.v;
+    }catch{
+      const detail={kind:'counts',status:'clarify',verified:false,inputs:counts,limits:['Counts are impossible (for example, TP exceeds the number of actual positives or FP exceeds the negatives).']};
+      return {revision,mode:'clarify',command:null,
+        reply:'Those counts are impossible: true positives cannot exceed actual positives, and false positives cannot exceed the negative items. What are the corrected raw counts?',
+        evidence:'',checks:[detail]};
+    }
+  }
   const displayed=command&&confirm?await confirm(command):null;
   const input={question,history,task:modes[mode]};
   if(mode==='inspect'||command){
@@ -116,10 +185,7 @@ export async function teach(data,complete,confirm){
     input.lesson={...observe(scene,snapshot.state),playRequested:command?.play||false};
     input.playback={...data.playback,playing:displayed?.playing??command?.play??false,speed:displayed?.speed??command?.speed??data.playback?.speed??1,confirmed:!!displayed};
   }
-  if(mode==='answer'&&wantsCounts(question)){
-    const counts=explicitCounts(question)??await complete('Extract only explicit raw binary classification counts as JSON {total,positives,truePositives,falsePositives} from the question. positives = actual positives, truePositives = correctly detected positives. If any value is ambiguous, a percentage, or absent, return {}.',{question},130);
-    try{input.verified=classification(counts)}catch{ /* No reliable counts, do not invent any. */ }
-  }
+  if(check)input.verified=check.v;
   let answer=await complete(teacher,input,1100);
   if(mode==='answer'&&typeof answer?.reply==='string'){
     // An additional critique is useful for free-form reasoning, but is not a proof.
@@ -129,7 +195,12 @@ You are checking a draft before a student sees it. Speak to the original student
     if(typeof checked?.reply==='string'&&checked.reply.trim())answer=checked;
   }
   if(!record(answer)||typeof answer.reply!=='string'||!answer.reply.trim())throw Error('Empty answer');
-  const v=input.verified;
-  const evidence=v?['TP '+v.TP,'TN '+v.TN,'FP '+v.FP,'FN '+v.FN].join(' · ')+'\n'+v.correct+' / '+v.population+' = '+v.accuracyPct+'%':'';
-  return {revision,mode,command,reply:groundedReply(answer.reply.trim(),input).slice(0,4400),evidence};
+  let reply=answer.reply.trim();
+  if(check?.kind==='counts'){
+    const grounded=groundCountReply(reply,check,question);
+    reply=grounded.reply;
+  }
+  const evidence=check?evidenceFor(check):'';
+  return {revision,mode,command,reply:groundedReply(reply,input).slice(0,4400),evidence,
+    checks:check?[checkDetails(check)].filter(Boolean):[]};
 }
