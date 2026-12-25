@@ -1,27 +1,33 @@
+import {indicTools} from './indic.mjs';
+import {routing} from './routing.mjs';
+import {supported} from './locales.mjs';
+import {lessonSpeech} from './lesson-speech.mjs';
+import {bookVision} from './book-vision.mjs';
 import {transcribe} from './studies/speech.mjs';
 import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
 import {randomUUID} from 'node:crypto';
 import {requestData,teach} from './tutor.mjs';
 import {receive} from './harness.mjs';
-import {createProviderClient,ProviderError} from './providers.mjs';
+
+const indic=indicTools(process.env);
+const speech=lessonSpeech(process.env);
+const book=bookVision(process.env);
 const waiting=new Map();
 const port=Number(process.env.PORT||8321);
-const providerName=process.env.TUTOR_PROVIDER||'deepseek';
+
 const session=randomUUID();
 const host='127.0.0.1';
-let tutorClient;
-try{tutorClient=createProviderClient({provider:providerName,env:process.env,session,timeoutMs:Number(process.env.TUTOR_TIMEOUT_MS)||35000,budget:Number(process.env.TUTOR_SESSION_BUDGET)||40});}
-catch(error){console.error(error.message);process.exit(1);}
-const hasTextKey=!!tutorClient.config.key;
-const files=new Set(['review.mjs','review-panel.mjs','summary.mjs','transfer.mjs','transfer.css','playback.mjs','index.html','style.css','app.mjs','drawing.mjs','catalog.mjs','core.mjs','practice.mjs',
+const providers=routing(process.env,session);
+const hasTextKey=providers.connected;
+const files=new Set(['locales.mjs','languages.mjs','space.mjs','book.mjs','pdf-select.mjs','talk.mjs','review.mjs','review-panel.mjs','summary.mjs','transfer.mjs','transfer.css','playback.mjs','index.html','style.css','app.mjs','drawing.mjs','catalog.mjs','core.mjs','practice.mjs',
  'capacitor-tutor.mjs','hints.mjs','reasoning-check.mjs','active-attempt.mjs','practice-store.mjs','derivative-bank.mjs','evidence.mjs','recommend.mjs','concepts.mjs',
  'sceneplan.mjs','composed.mjs','adapters.mjs','primitives.mjs','fourbar.mjs','synced.mjs','selection.mjs','compare.mjs','checkpoint.mjs','study-sheet.mjs','scene-file.mjs','prediction.mjs',
  ...['math','engineering','physics','science','computing'].map(f=>'scenes/'+f+'.mjs'),
  ...['search','circle','flight'].map(f=>'lab/models/'+f+'.mjs')]);
 if(process.env.VASHISTH_STUDY_FIXTURES==='1')for(const path of ['studies/voice.html','studies/voice.mjs','pdf-select.mjs','import-review.mjs','studies/worksheet.html','studies/worksheet.mjs','studies/worksheet.css'])files.add(path);
 const headers={'Cache-Control':'no-store','Content-Security-Policy':"default-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'",'X-Content-Type-Options':'nosniff'};
-function providerForRequest(signal){return tutorClient.completion(signal);}
+
 let active=0,studyRequests=0;
 const studySpeech=process.env.VASHISTH_STUDY_FIXTURES==='1'&&
   process.env.VASHISTH_STUDY_SPEECH==='1'&&!!process.env.SARVAM_API_KEY;
@@ -39,6 +45,9 @@ createServer(async(req,res)=>{
      return send(200,await readFile(path),name.endsWith('html')?'text/html':name.endsWith('css')?'text/css':'text/javascript');
    }catch{return send(404,{})}
  }
+ if(req.url==='/language')return indic.handle(req,send);
+ if(req.url==='/read-page')return book.handle(req,send);
+ if(['/listen','/speak'].includes(req.url))return speech.handle(req,send);
  if(req.method==='GET'&&name==='study-speech')return send(200,{enabled:studySpeech});
  if(req.method==='POST'&&name==='study-speech'){
    if(!studySpeech||req.headers.origin!=='http://'+req.headers.host||
@@ -60,12 +69,11 @@ createServer(async(req,res)=>{
    }catch{return send(502,{})}
  }
  if(req.method==='GET'&&name==='status'){
-   const overall=tutorClient.overallStatus();
-   return send(200,{connected:hasTextKey,provider:overall.provider,
-     capabilities:overall.capabilities,states:overall.states,telemetry:tutorClient.telemetry()});
+   return send(200,{...providers.status(),indic:indic.enabled,lessonVoice:speech.enabled,bookVision:book.info});
+
  }
  if(req.method!=='POST'||!['/ask','/frame'].includes(req.url)||req.headers.origin!=='http://'+req.headers.host||req.headers['content-type']!=='application/json')return send(403,{});
- if(!hasTextKey&&req.url==='/ask')return send(503,{error:'Tutor offline. No server-side provider key is configured for chat.'});
+ if(!hasTextKey&&req.url==='/ask')return send(503,{error:'Tutor offline. Check the tutor and animation keys.'});
  if(active>=5&&req.url==='/ask')return send(429,{error:'Tutor busy. Try again in a moment.'});
  let data;
  try{
@@ -76,6 +84,10 @@ createServer(async(req,res)=>{
      return send(200,receive(body,waiting));
    }
    data=requestData(body);
+   if(body.language!==undefined){
+     if(!supported(body.language))throw Error('Unsupported language');
+     data.language=body.language;
+   }
    data.session=body.frame?.session;
    data.seq=body.frame?.seq;
  }catch{return send(400,{error:'This lesson state is invalid. Reset and retry.'})}
@@ -101,7 +113,8 @@ createServer(async(req,res)=>{
    write({ack,command,revision:data.revision});
  });
  try{
-   const result=await teach(data,providerForRequest(controller.signal),streaming?confirm:null);
+   const {explain,plan}=providers.forTurn(controller.signal,data.language);
+   const result=await teach(data,explain,streaming?confirm:null,plan);
    if(res.headersSent){if(!res.destroyed){write({result});res.end()}}
    else send(200,result);
  }

@@ -7,12 +7,14 @@
 <header>
 <div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.9"><ellipse cx="16" cy="16" rx="15" ry="5" transform="rotate(-45 16 16)"/><ellipse cx="16" cy="16" rx="15" ry="5" transform="rotate(45 16 16)"/><circle cx="16" cy="16" r="3"/></g></svg>Vashisth</div>
 <button id="browse" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2" width="6" height="6" rx="1"/><rect x="12" y="2" width="6" height="6" rx="1"/><rect x="2" y="12" width="6" height="6" rx="1"/><rect x="12" y="12" width="6" height="6" rx="1"/></svg>Lessons <span id="total"></span></button>
-<span id="group"></span><div class="fill"></div>
-<button id="reset" title="Reset this lesson and conversation">↺ &nbsp;Reset</button>
+<span id="group"></span><div class="fill"></div><div id="file-tools"></div>
+<button id="reset" aria-label="Reset" title="Reset this lesson and conversation"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="M3 10A9 9 0 1 1 5 18M3 4V10H9" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>Reset</span></button>
 <button id="focus" aria-pressed="false" title="Toggle focused view" aria-label="Toggle focused view"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18"><path d="M2 7V2H7M11 2H16V7M16 11V16H11M7 16H2V11" stroke="currentColor" stroke-width="1.7" fill="none"/></svg></button>
 </header>
 <main><section aria-label="Interactive lesson">
 <div class="title"><h1>Loading lesson…</h1><div id="formula"></div></div>
+<div id="view-tools" hidden><button id="space" aria-pressed="false">3D view</button>
+<label hidden id="orbit-label">View angle <input type="range" min="-48" max="48" value="24" id="view-angle"></label></div>
 <div class="stage"><canvas tabindex="0" aria-describedby="help"></canvas></div>
 <div id="stats"></div>
 <div id="summary" role="status" aria-live="polite" aria-atomic="true"></div>
@@ -25,30 +27,103 @@
 <select id="speed" aria-label="Playback speed"><option value="0.25">¼×</option><option value="0.5">½×</option><option value="1" selected>1×</option><option value="2">2×</option></select></div>
 <div id="params"></div></div>
 </section>
-<aside><nav><button id="ask" aria-pressed="true">Ask Vashisth</button><button id="quiz" aria-pressed="false">Practice</button><span id="live"></span></nav>
+<aside><div id="inspector"></div><nav><button id="ask" aria-pressed="true">Ask Vashisth</button><button id="quiz" aria-pressed="false">Practice</button><span id="live"></span></nav>
 <div id="chat"><div id="thread" role="log" aria-label="Conversation"></div>
-<div class="bottom"><div id="ideas"></div>
-<form><textarea maxlength="1500" rows="2" aria-label="Ask a question" placeholder="Ask anything or change the scene…"></textarea>
+<div id="ideas"></div>
+<div class="bottom">
+<div class="language-row">
+<select aria-label="Tutor language" id="locale"><option value="">Auto language</option></select>
+<label><input type="checkbox" id="lite"> Low data</label>
+</div>
+<details id="script-tools" hidden><summary>Language tools</summary>
+<small>Sarvam receives the lesson intro or your typed draft when you use these tools.</small>
+<div><button id="translate">Translate intro</button><button id="convert">Convert typing</button></div>
+<output id="script-note" role="status"></output><button id="use-script" hidden>Use this draft</button>
+</details>
+<div class="sources">
+<button id="book" type="button" aria-haspopup="dialog"><svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none" aria-hidden="true"><path d="M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20"/></svg>Book page</button>
+<div id="talk" hidden>
+ <div class="talk-actions"><button id="mic" type="button" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+ <rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M9 22h6"/>
+</svg><span>Talk</span></button>
+ <button id="discard" type="button" hidden>Cancel</button></div>
+</div></div>
+<div id="speech-info" hidden><div id="voice-note" role="status"></div>
+ <small>Finish or wait 15 seconds to send audio to Sarvam. Cancel before then to discard.</small>
+</div>
+<form><textarea maxlength="1500" rows="2" aria-label="Ask a question" placeholder="Ask about this frame…"></textarea>
 <button id="send" aria-label="Send question">↑</button></form>
-<footer><span id="status">DeepSeek V4.1 Flash</span><span id="help">Typing pauses playback</span></footer></div></div>
+<footer><span id="status">Checking tutor…</span><span id="help">Typing pauses playback</span></footer></div></div>
 <div id="exercise" hidden></div>
 </aside></main>
-<dialog aria-labelledby="library"><div class="dialogbar"><h2 id="library">Lessons</h2><button aria-label="Close" id="close">×</button></div>
+<dialog aria-labelledby="library"><div class="dialogbar"><h2 id="library">Lesson library</h2><button aria-label="Close" id="close">×</button></div>
 <input type="search" id="filter" aria-label="Find a lesson" placeholder="Search by topic or subject…" autocomplete="off">
+<div id="subjects" role="group" aria-label="Filter by subject"></div>
 <div id="list"></div></dialog>
+<template id="reader-template">
+<dialog class="reader" aria-labelledby="reader-title">
+ <div class="dialogbar"><h2 id="reader-title">Ask from a book</h2><button class="reader-close" aria-label="Close book">×</button></div>
+ <p>Choose a cropped photo, screenshot or small text PDF. You can also paste the question below.</p>
+ <input aria-label="Select a page" type="file" accept="image/png,image/jpeg,image/webp,application/pdf">
+ <canvas hidden aria-label="Selected page preview"></canvas>
+ <select hidden aria-label="PDF page"></select>
+ <p role="status">PDF text is extracted on this device. Images stay local until you choose Read image.</p>
+ <button class="extract" hidden>Read image</button>
+ <label>Question<textarea rows="5" placeholder="Enter or edit the problem"></textarea></label>
+ <output></output>
+ <p class="recipient"></p>
+ <button class="book-send primary">Send to tutor</button>
+</dialog>
+</template>
 <template id="launch-sketch">
-<svg class="launch-sketch" viewBox="0 0 408 376" aria-hidden="true" fill="none">
- <g stroke="var(--edge)" stroke-width="1.5">
-  <path d="M48 24V318H380M48 68A250 250 0 0 1 298 318" stroke-dasharray="3 6"/>
-  <path transform="rotate(0 48 318)" d="M298 318h16"/><path transform="rotate(-3 48 318)" d="M298 318h7"/><path transform="rotate(-6 48 318)" d="M298 318h7"/><path transform="rotate(-9 48 318)" d="M298 318h7"/><path transform="rotate(-12 48 318)" d="M298 318h7"/><path transform="rotate(-15 48 318)" d="M298 318h16"/><path transform="rotate(-18 48 318)" d="M298 318h7"/><path transform="rotate(-21 48 318)" d="M298 318h7"/><path transform="rotate(-24 48 318)" d="M298 318h7"/><path transform="rotate(-27 48 318)" d="M298 318h7"/><path transform="rotate(-30 48 318)" d="M298 318h16"/><path transform="rotate(-33 48 318)" d="M298 318h7"/><path transform="rotate(-36 48 318)" d="M298 318h7"/><path transform="rotate(-39 48 318)" d="M298 318h7"/><path transform="rotate(-42 48 318)" d="M298 318h7"/><path transform="rotate(-45 48 318)" d="M298 318h16"/><path transform="rotate(-48 48 318)" d="M298 318h7"/><path transform="rotate(-51 48 318)" d="M298 318h7"/><path transform="rotate(-54 48 318)" d="M298 318h7"/><path transform="rotate(-57 48 318)" d="M298 318h7"/><path transform="rotate(-60 48 318)" d="M298 318h16"/><path transform="rotate(-63 48 318)" d="M298 318h7"/><path transform="rotate(-66 48 318)" d="M298 318h7"/><path transform="rotate(-69 48 318)" d="M298 318h7"/><path transform="rotate(-72 48 318)" d="M298 318h7"/><path transform="rotate(-75 48 318)" d="M298 318h16"/><path transform="rotate(-78 48 318)" d="M298 318h7"/><path transform="rotate(-81 48 318)" d="M298 318h7"/><path transform="rotate(-84 48 318)" d="M298 318h7"/><path transform="rotate(-87 48 318)" d="M298 318h7"/><path transform="rotate(-90 48 318)" d="M298 318h16"/>
+<svg class="launch-sketch" viewBox="0 0 540 462" aria-hidden="true" fill="none">
+ <defs>
+  <pattern id="ground" width="8" height="8" patternUnits="userSpaceOnUse">
+   <path d="M0 8L8 0" stroke="currentColor" opacity=".36"/>
+  </pattern>
+ </defs>
+ <path d="M36 397H497M75 426V29" stroke="currentColor" stroke-width="1.5"/>
+ <path d="M75 55A342 342 0 0 1 417 397L390 397A315 315 0 0 0 75 82Z" fill="currentColor" opacity=".055"/>
+ <path d="M75 55A342 342 0 0 1 417 397" stroke="currentColor" stroke-width="2"/>
+ <path d="M75 140A257 257 0 0 1 332 397M75 226A171 171 0 0 1 246 397M75 311A86 86 0 0 1 161 397" stroke="currentColor" opacity=".38" stroke-dasharray="3 4"/>
+ <path d="M75 397L316.83 155.17" stroke="currentColor" opacity=".45" stroke-dasharray="4 6"/>
+ <rect x="36" y="398" width="461" height="12" fill="url(#ground)"/>
+ <g class="graduations" stroke="currentColor"/>
+ <g font-size="15" fill="currentColor" text-anchor="middle">
+  <text x="75" y="39">90°</text><text x="440" y="389">0°</text><text x="333" y="145">45°</text>
  </g>
- <g stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
-  <path transform="rotate(-30 48 318)" d="M48 318H280m-15 -7 15 7-15 7"/>
-  <path transform="rotate(-60 48 318)" d="M48 318H280m-15 -7 15 7-15 7"/>
-  <path d="M132 318A84 84 0 0 0 90 245.25" opacity=".5"/>
+ <g data-angle="30">
+  <g transform="rotate(-30 75 397)">
+   <path d="M75 397H417" stroke="transparent" stroke-width="38"/>
+   <path d="M75 397H387" stroke="currentColor" stroke-width="5"/>
+   <path d="M404 397L379 387V407Z" fill="currentColor"/>
+  </g>
+  <text x="389" y="215">30°</text>
  </g>
- <circle cx="48" cy="318" r="14" fill="var(--gold)"/><circle cx="48" cy="318" r="22" stroke="var(--gold)" opacity=".45"/>
- <g font-size="29" fill="var(--ink)" font-weight="600"><text x="302" y="190">30°</text><text x="165" y="71">60°</text></g>
+ <g data-angle="60">
+  <g transform="rotate(-60 75 397)">
+   <path d="M75 397H417" stroke="transparent" stroke-width="38"/>
+   <path d="M75 397H387" stroke="currentColor" stroke-width="5" stroke-dasharray="13 6"/>
+   <path d="M404 397L379 387V407Z" fill="currentColor"/>
+  </g>
+  <text x="249" y="81">60°</text>
+ </g>
+ <circle cx="75" cy="397" r="25" stroke="currentColor" stroke-width="2"/>
+ <circle cx="75" cy="397" r="17" fill="var(--action)" stroke="currentColor" stroke-width="3"/>
+ <circle cx="75" cy="397" r="4" fill="currentColor"/>
+</svg></template>
+<template id="landing-sketch">
+<svg viewBox="0 0 480 320" class="launch-sketch" fill="none" aria-hidden="true">
+ <path d="M36 245H444M36 245V68M138 245V68M240 245V68M342 245V68M444 245V68M36 186H444M36 127H444M36 68H444" stroke="var(--grid)"/>
+ <path d="M36 245Q240 -108.34 444 245" stroke="var(--second)" stroke-width="4" stroke-dasharray="8 6"/>
+ <path d="M36 245Q240 127.22 444 245" stroke="var(--curve)" stroke-width="4"/>
+ <circle cx="36" cy="245" r="7" fill="var(--curve)"/>
+ <circle cx="444" cy="245" r="9" fill="var(--gold)"/>
+ <g font-size="23" text-anchor="middle">
+  <text x="240" y="48" fill="var(--second)">60°</text>
+  <text x="240" y="166" fill="var(--curve)">30°</text>
+  <text x="240" y="286" fill="currentColor">35.31 m</text>
+ </g>
 </svg></template>
 <noscript>Enable JavaScript to explore the interactive lessons.</noscript>
 </body></html>

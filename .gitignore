@@ -27,3 +27,6 @@ lab/undergraduate/*.jsonl
 lab/undergraduate/*.py
 lab/undergraduate/README.md
 lab/undergraduate/review.tsv
+
+# Local Vercel project settings
+.vercel/

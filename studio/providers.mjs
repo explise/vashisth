@@ -13,6 +13,15 @@ export class ProviderError extends Error {
 }
 
 export function providerConfig(provider,env=process.env){
+  if(provider==='compatible'){
+    const model=env.COMPATIBLE_MODEL?.trim();
+    let base;
+    try{base=new URL(env.COMPATIBLE_BASE_URL)}catch{}
+    if(!model||!base||base.username||base.password||base.search||base.hash||
+       !(base.protocol==='https:'||(base.protocol==='http:'&&['127.0.0.1','localhost','[::1]'].includes(base.hostname))))
+      throw new ProviderError('Set a compatible model and safe base URL','invalid-provider');
+    return {provider,key:env.COMPATIBLE_API_KEY,model,url:base.href.replace(/\/+$/,'')+'/chat/completions'};
+  }
   if(!['deepseek','sarvam'].includes(provider))
     throw new ProviderError('Unsupported tutor provider '+provider,'invalid-provider');
   const key=provider==='deepseek'?env.OPENCODE_API_KEY:env.SARVAM_API_KEY;
@@ -26,7 +35,7 @@ export function providerConfig(provider,env=process.env){
 }
 
 export function capabilityStates(env=process.env,selected=env.TUTOR_PROVIDER||'deepseek',failure=null){
-  const textConfigured=selected==='sarvam'?!!env.SARVAM_API_KEY:!!env.OPENCODE_API_KEY;
+  const textConfigured=!!providerConfig(selected,env).key;
   const speechConfigured=!!env.SARVAM_API_KEY;
   const text=!textConfigured?'unavailable':failure?'failed':'configured';
   return {
@@ -46,6 +55,10 @@ export function capabilityStates(env=process.env,selected=env.TUTOR_PROVIDER||'d
 
 function buildRequest(config,system,input,maxTokens,session){
   const messages=[{role:'system',content:system},{role:'user',content:JSON.stringify(input)}];
+  if(config.provider==='compatible'){
+    return {url:config.url,headers:{Authorization:'Bearer '+config.key,'Content-Type':'application/json'},
+      body:{model:config.model,messages,max_tokens:maxTokens}};
+  }
   if(config.provider==='deepseek'){
     return {url:config.url,headers:{Authorization:'Bearer '+config.key,'x-opencode-session':session,
       'Content-Type':'application/json','User-Agent':'VashisthLocal/2.0'},
@@ -55,7 +68,7 @@ function buildRequest(config,system,input,maxTokens,session){
   // subscription key is sent from the server only.
   return {url:config.url,headers:{'api-subscription-key':config.key,'Content-Type':'application/json',
     'User-Agent':'VashisthLocal/2.0'},
-    body:{model:config.model,messages,max_tokens:maxTokens,response_format:{type:'json_object'}}};
+    body:{model:config.model,messages,...(config.model==='sarvam-105b'?{reasoning_effort:null,temperature:0.1}:{}),max_tokens:Math.max(512,maxTokens),response_format:{type:'json_object'}}};
 }
 
 function parseContent(raw){
@@ -89,7 +102,7 @@ export function createProviderClient({provider=process.env.TUTOR_PROVIDER||'deep
     const combined=signal?AbortSignal.any([signal,timeout]):timeout;
     const req=buildRequest(config,system,input,Number(maxTokens),session);
     try{
-      const response=await fetchImpl(req.url,{method:'POST',signal:combined,headers:req.headers,body:JSON.stringify(req.body)});
+      const response=await fetchImpl(req.url,{method:'POST',redirect:'error',signal:combined,headers:req.headers,body:JSON.stringify(req.body)});
       if(!response.ok){
         const code=response.status===401?'unauthorized':response.status===429?'rate-limited':
           response.status>=500?'provider-unavailable':'provider-rejected';

@@ -58,7 +58,7 @@ export function validateSelection(selection,lessonId,revision,{allowStale=false}
 }
 
 const SET_PATTERN=/\b(?:set|change|make)\s+(?:this|it|the\s+selected(?:\s+(?:object|element|value))?)\s+(?:to|=)\s*(-?\d+(?:\.\d+)?)\s*([A-Za-zµμΩ°%\/²³]*)/iu;
-const HINGLISH_SET=/(?:इसे|इसको|isko|ise)\s+(?:to\s+)?(-?\d+(?:\.\d+)?)\s*([A-Za-zµμΩ°%\/²³]*)\s*(?:karo|kar\s+do|set\s+karo|करो|सेट करो)?/iu;
+const HINGLISH_SET=/(?:इसे|इसको|\bisko|\bise)\s+(?:to\s+)?(-?\d+(?:\.\d+)?)\s*([A-Za-zµμΩ°%\/²³]*)\s*(?:karo|kar\s+do|set\s+karo|करो|सेट करो)?/iu;
 const INSPECT_PATTERN=/\b(?:what\s+does\s+this\s+do|what\s+is\s+this|what\s+is\s+selected|inspect\s+this|tell\s+me\s+about\s+this|describe\s+this(?:\s+selected)?)\b|यह\s+क्या\s+है|इसे\s+देखो/iu;
 
 export function parseSelectionQuestion(question,{lessonId,state,t,selection,revision}={}){

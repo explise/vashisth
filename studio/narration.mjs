@@ -15,11 +15,11 @@ const phases={
   landing:['Landed','ज़मीन पर पहुँच गया','Zameen par pahunch gaya']
 };
 
-export function groundedReply(reply,{lesson,playback,question}){
+export function groundedReply(reply,{lesson,playback,question,language}){
   if(!lesson||!playback)return reply;
   const {phase,velocityMetresPerSecond,otherAngleDegrees}=lesson.derived;
   const t=lesson.progressFraction;
-  const lang=/[\u0900-\u097f]/.test(question)?1:
+  const lang=language==='hi-IN'?1:language?0:/[\u0900-\u097f]/.test(question)?1:
     /\b(?:hai|hain|kya|abhi|ka|ki|ko|par|karo|dikhao|batao|pe|aur|nahi|kitni)\b/i.test(question)?2:0;
   const keep=[];
   const pairedAngles=phase&&(

@@ -1,3 +1,7 @@
+import {mountBook} from './book.mjs';
+import {setupLanguage} from './languages.mjs';
+import {renderSpace,spatial} from './space.mjs';
+import {mountTalk} from './talk.mjs';
 import {updateReview,offerReview} from './review-panel.mjs';
 import {lessons,lookup} from './catalog.mjs';
 import {defaults,apply,controls,read} from './core.mjs';
@@ -36,6 +40,7 @@ const dialog=$('dialog'),filter=$('#filter'),time=$('#time'),play=$('#play');
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
 let scene,state,frame=0,revision=0,pending=null,pairs=[],gesture=null,bindings=[];
 let undoButton,previous,activeAttempt=null,pendingClarify=null,practiceHintStage=0,derivativeFieldValue='';
+let depth=false;
 let composedFrame=null,syncedFlight=false;
 let activeSelection=null,pinnedBaseline=null,markedPoint=null;
 let compareSignature='',markSignature='',selectionSignature='',checkpointPending=null,sceneImportPending=null;
@@ -79,6 +84,7 @@ let seq=0,wasPlaying=false,throttle,lastTick=0;
 const rate=()=>Number($('#speed').value);
 const snapshot=event=>({session,seq:++seq,revision,event,id:scene.id,state:{...state},speed:rate(),playing:!!frame});
 function publish(event,ack){
+ if($('#lite').checked&&!ack&&['tick','seek','drag','edit'].includes(event))return;
  clearTimeout(throttle);
  const data={...snapshot(event),ack};
  const send=()=>fetch('/frame',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
@@ -105,9 +111,10 @@ function draw(){
        readout.textContent=`Vertical velocity ${sign}${current.y.toFixed(2)} ${current.unit} · physical time ${current.x.toFixed(3)} s · playback ${rate()}×`;
        readout.hidden=false;
      }
-   }else scene.draw(g,s,t);
+   }else if(depth)renderSpace(g,scene.id,s,t,Number($('#view-angle').value));
+   else scene.draw(g,s,t);
  }finally{g.c.restore()}
- if(!composedFrame&&!syncedFlight){
+ if(!composedFrame&&!syncedFlight&&!depth){
    if(pinnedBaseline&&pinnedBaseline.lessonId===scene.id&&scene.compareCurve){
      const segments=scene.compareCurve(g,s,pinnedBaseline.params);
      for(const seg of segments)if(seg.length>=2)g.path(seg,'#b6a2ff',2,[6,4]);
@@ -136,6 +143,7 @@ function draw(){
  $('#live').textContent=(frame?'Playing':t===1?'Ended':'Paused')+' · '+rate()+'×';
  $('#live').classList.toggle('running',!!frame);
  time.value=t;
+ fillRange(time);
  $('#percent').textContent=(t===1?100:Math.min(99,Math.round(t*100)))+'%';
  scene.questions.forEach((q,i)=>{
    if(typeof q!=='function')return;
@@ -147,6 +155,7 @@ function draw(){
  if(play.textContent!==caption){play.textContent=caption;play.setAttribute('aria-label',frame?'Pause':t===1?'Replay':'Play')}
  for(const [key,el,out,unit] of bindings){
    if(el.value!==String(state[key]))el.value=state[key];
+   if(out)fillRange(el);
    if(out)out.textContent=String(state[key])+(unit?(unit==='°'||unit==='%'?'':' ')+unit:'');
  }
  if($('#selection-status'))updateSelectionUI(s,t);
@@ -156,7 +165,30 @@ function draw(){
 function stop(){
  cancelAnimationFrame(frame);frame=0;
 }
+const book=mountBook({pause(){interrupt();draw();publish('typing')},
+ ask(text){pairs=[];pendingClarify=null;activeAttempt=null;ask(text,false,true)}});
+const talk=mountTalk({input,update:updateSend,pause(){
+ const running=!!frame;interrupt();wasPlaying=running;draw();publish('typing');
+}});
+const languages=setupLanguage({input,lesson:()=>scene,interrupt:()=>{interrupt();draw()},update:updateSend});
+$('#lite').onchange=()=>{
+ interrupt();draw();
+ $('#help').textContent=$('#lite').checked?'Smaller uploads · text replies · fewer syncs':'Typing pauses playback';
+};
+function setDepth(value){
+ depth=!!value&&spatial.includes(scene.id);
+ $('#space').setAttribute('aria-pressed',String(depth));
+ $('#orbit-label').hidden=!depth;
+}
+$('#space').onclick=()=>{
+ interrupt();composedFrame=null;
+ if(syncedFlight)$('#exercise .synced-toggle')?.click();
+ setDepth(!depth);draw();announce(depth?'3D view':'Diagram view');
+};
+$('#view-angle').oninput=()=>{interrupt();draw()};
 function interrupt(){
+ languages.clear();
+ talk.stop();
  stop();revision++;wasPlaying=false;
  if(activeSelection)activeSelection={...activeSelection,revision};
  if(pending){
@@ -215,7 +247,7 @@ function keys(e){
 canvas.onkeydown=keys;time.onkeydown=keys;
 function pointer(e){
  const {s,t}=controls(scene,state);
- const patch=scene.drag?scene.drag(g,s,t,e.offsetX,e.offsetY,gesture):{t:clamp(e.offsetX/g.w)};
+ const patch=depth?{t:clamp(e.offsetX/g.w)}:scene.drag?scene.drag(g,s,t,e.offsetX,e.offsetY,gesture):{t:clamp(e.offsetX/g.w)};
  if(!patch)return;
  for(const [k,v] of Object.entries(patch)){
    if(k==='t'){patch[k]=clamp(v);continue}
@@ -273,6 +305,10 @@ document.addEventListener('keydown',e=>{
 });
 new ResizeObserver(()=>{g.fit();draw()}).observe(canvas);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&frame){stop();draw();publish("hidden")}});
+function fillRange(control){
+ const fraction=(control.valueAsNumber-Number(control.min))/(Number(control.max)-Number(control.min));
+ control.style.setProperty('--fill',100*fraction+'%');
+}
 function setUpParams(){
  bindings=[];$('#params').replaceChildren();
  for(const [key,[name,lo,hi,inc,initial,unit]] of Object.entries(scene.params)){
@@ -511,6 +547,10 @@ function setupLessonTools(){
  tools.replaceChildren();compareSignature='';markSignature='';selectionSignature='';
  if(scene.id==='flight'){
    const rangeBar=create('div','','practice-assessment-bar');
+   const apex=create('button','Jump to apex','jump-apex');
+   apex.type='button';
+   apex.onclick=()=>{edit({t:.5},'seek');announce('Paused at the apex')};
+   rangeBar.append(apex);
    const rangeBtn=create('button','Equal vs unequal ranges','open-range-check');rangeBtn.type='button';
    rangeBtn.onclick=openAssessmentSetup;
    rangeBar.append(rangeBtn);tools.append(rangeBar);
@@ -649,14 +689,27 @@ function importSceneFileAction(){
 }
 function setupFileTools(tools){
  const bar=create('div','','file-bar');bar.setAttribute('role','group');bar.setAttribute('aria-label','Lesson files and print');
- const add=(label,fn,cls='')=>{const b=create('button',label,cls);b.type='button';b.onclick=fn;bar.append(b);return b;};
+ const paths={
+   'save-checkpoint':'M5 3H16L21 8V21H3V3ZM8 3V10H16V3M8 21V14H16V21',
+   'restore-checkpoint':'M3 10A9 9 0 1 1 5 18M3 4V10H9M12 7V12L16 14',
+   'delete-checkpoint':'M3 6H21M9 6V3H15V6M6 6L7 21H17L18 6M10 10V17M14 10V17',
+   'open-study-sheet':'M5 3H14L19 8V21H5ZM14 3V8H19M9 12H15M9 16H15',
+   'export-scene-file':'M12 3V15M7 10L12 15L17 10M4 15V21H20V15',
+   'import-scene-file':'M12 15V3M7 8L12 3L17 8M4 15V21H20V15'
+ };
+ const add=(label,fn,cls)=>{
+   const b=create('button','',cls);
+   b.type='button';b.title=label;b.setAttribute('aria-label',label);
+   const short=label==='Study sheet'?'Sheet':label.split(' ')[0];
+   b.append(symbol(paths[cls]),create('span',label),create('small',short));b.onclick=fn;bar.append(b);
+ };
  add('Save checkpoint',saveCheckpointAction,'save-checkpoint');
  add('Restore checkpoint',restoreCheckpointAction,'restore-checkpoint');
  add('Delete checkpoint',deleteCheckpointAction,'delete-checkpoint');
  add('Study sheet',openStudySheet,'open-study-sheet');
  add('Export scene file',exportSceneFileAction,'export-scene-file');
  add('Import scene file',importSceneFileAction,'import-scene-file');
- tools.append(bar);
+ $('#file-tools').replaceChildren(bar);
  const status=create('p','No checkpoint saved.','checkpoint-status idle');status.id='checkpoint-status';status.setAttribute('role','status');status.setAttribute('aria-live','polite');
  const preview=create('div','','checkpoint-preview');preview.id='checkpoint-preview';preview.hidden=true;
  tools.append(status,preview);
@@ -678,7 +731,7 @@ function closePredictionOverlay(){
 function activatePredictionOverlay(){
  if(!predictionActive){
    interrupt();
-   const els=[$('.stage'),$('#stats'),$('.deck'),document.querySelector('main > aside'),$('#formula')];
+   const els=[$('#file-tools'),$('.stage'),$('#stats'),$('.deck'),document.querySelector('main > aside'),$('#formula')];
    lessonHiddenState=els;
    for(const el of els)if(el)el.hidden=true;
    document.body.classList.add('prediction-active');
@@ -710,13 +763,29 @@ function predictionLanguageControl(pilotOrLang,onChange){
  select.onchange=()=>onChange(select.value);
  label.append(select);wrap.append(label);return wrap;
 }
+// The diagram uses the same radio controls as the keyboard and screen reader.
+function mountDial(panel){
+ const dial=$('#launch-sketch').content.firstElementChild.cloneNode(true);
+ const scale=dial.querySelector('.graduations');
+ for(let degree=1;degree<90;degree++){
+   const tick=document.createElementNS(dial.namespaceURI,'path');
+   const length=degree%15===0?26:degree%5===0?17:7;
+   tick.setAttribute('transform','rotate('+-degree+' 75 397)');
+   tick.setAttribute('d','M417 397h-'+length);
+   scale.append(tick);
+ }
+ for(const vector of dial.querySelectorAll('[data-angle]')){
+   vector.onclick=()=>panel.querySelector('input[value="'+vector.dataset.angle+'"]').click();
+ }
+ panel.prepend(dial);
+}
 function renderPilotPanel(){
  if(!pilot)pilot=createPilotPrediction({storage:sessionStorage});
  activePrediction={kind:'pilot'};
  const panel=activatePredictionOverlay();panel.replaceChildren();
  const state=pilot.getState(),s=pilot.strings();
  panel.setAttribute('aria-labelledby','prediction-heading');
- const heading=create('h2',state.lockedChoice?s.revealTitle:s.pilotTitle);heading.id='prediction-heading';panel.append(heading);
+ const heading=create('h2',state.lockedChoice?s.revealTitle:s.pilotTitle);heading.tabIndex=-1;heading.id='prediction-heading';panel.append(heading);
  panel.append(predictionLanguageControl(pilot,code=>{pilot.setLanguage(code);renderPilotPanel();}));
  if(state.lockedChoice){
    const selected=pilot.choices().find(c=>c.id===state.lockedChoice);
@@ -732,6 +801,7 @@ function renderPilotPanel(){
    const status=create('p',s.locked+'. '+s.revealBody,'prediction-status');status.id='prediction-status';
    status.setAttribute('role','status');status.setAttribute('aria-live','polite');panel.append(status);
    panel.dataset.state='revealed';
+   panel.prepend($('#landing-sketch').content.cloneNode(true));
    return;
  }
  const conditions=create('p',s.conditions,'prediction-conditions');panel.append(conditions);
@@ -766,7 +836,7 @@ function renderPilotPanel(){
  const status=create('p','','prediction-status');status.id='prediction-status';
  status.setAttribute('role','status');status.setAttribute('aria-live','polite');panel.append(status);
  panel.dataset.state='predict';
- panel.prepend($('#launch-sketch').content.cloneNode(true));
+ mountDial(panel);
 }
 function openAssessmentSetup(){
  activePrediction={kind:'assessment-setup'};
@@ -1046,7 +1116,7 @@ function practice(){
  if(scene.id==='flight'){
    const sync=create('button',syncedFlight?'Hide synchronized views':'Show synchronized views','synced-toggle');sync.type='button';
    sync.onclick=()=>{
-     syncedFlight=!syncedFlight;
+     setDepth(false);syncedFlight=!syncedFlight;
      let readout=$('#synced-readout');
      if(syncedFlight&&!readout){
        readout=create('p','','synced-readout');readout.id='synced-readout';readout.setAttribute('role','status');readout.setAttribute('aria-live','polite');
@@ -1076,7 +1146,15 @@ function practice(){
        renderTransfer(panel,scene);
        panel.append(next);
      }else{
-       const fb=scene.id==='rc'?capacitorWrongFeedback(ans,why):{feedback:'Try again. '+hint};
+       const specific={
+         flight:['Trace the ball horizontally for one more step. Is the horizontal position still changing?',
+                 'Compare the direction of gravity just before and just after the peak.'],
+         beam:['Check which support the 4 kN reaction belongs to. Measure the load distance from the other support.',
+               'Equal reactions require a centered load. Is 2 m halfway along a 6 m beam?'],
+         pendulum:['How does the square root of four compare with four?',
+                   'Mass drops out of the period formula. Does length drop out too?']
+       }[scene.id];
+       const fb=scene.id==='rc'?capacitorWrongFeedback(ans,why):{feedback:'Try again. '+(specific?.[ans===b?0:1]??hint)};
        feedback.textContent=fb.feedback;
        practiceStore.record({conceptId:scene.id,itemId:'practice-'+scene.id,outcome:'missed',day:0});
        followupWrap.replaceChildren();
@@ -1124,6 +1202,8 @@ function configure(lesson,snapshot){
  }
  previous=switching?null:state&&{...state};
  scene=lesson;state=snapshot;gesture=null;
+ $('#view-tools').hidden=!spatial.includes(scene.id);
+ if(switching||!depth){setDepth(false);$('#view-angle').value=24}
  canvas.classList.toggle('horizontal-scrub',scene.id==='flight');
  if(location.hash!=='#'+scene.id){
    if(switching)history.pushState(null,'','#'+scene.id);
@@ -1144,6 +1224,7 @@ function configure(lesson,snapshot){
  maybeOpenPilotPrediction();
 }
 function load(lesson,event='open'){
+ book.close();setDepth(false);
  if(predictionActive||activePrediction)closePredictionOverlay();
  discardUndo();interrupt();pairs=[];thread.replaceChildren();input.value='';$('#speed').value='1';
  activeAttempt=null;pendingClarify=null;practiceHintStage=0;composedFrame=null;syncedFlight=false;
@@ -1165,35 +1246,85 @@ $('#reset').onclick=()=>{
  }
  load(scene,'reset');
 };
+// Keep one set of controls and preserve values across layout changes.
+const wide=matchMedia('(min-width:881px)');
+function placeControls(){
+ const params=$('#params');
+ if(wide.matches&&!document.body.classList.contains('focus'))$('#inspector').append(params);
+ else $('.row').after(params);
+}
+wide.addEventListener('change',placeControls);
+placeControls();
 $('#focus').onclick=()=>{
  const mode=document.body.classList.toggle('focus');
  $('#focus').setAttribute('aria-pressed',mode);
+ placeControls();
 };
+function symbol(path){
+ const ns='http://www.w3.org/2000/svg';
+ const svg=document.createElementNS(ns,'svg'),p=document.createElementNS(ns,'path');
+ svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('width','18');svg.setAttribute('height','18');
+ svg.setAttribute('aria-hidden','true');
+ p.setAttribute('d',path);p.setAttribute('stroke','currentColor');p.setAttribute('fill','none');
+ p.setAttribute('stroke-width','1.65');p.setAttribute('stroke-linejoin','round');p.setAttribute('stroke-linecap','round');
+ svg.append(p);return svg;
+}
+const lessonGlyphs={
+ flight:'M2 20Q12 -11 22 20M2 20H22',
+ pendulum:'M6 3H18M12 3L18 15M21 18a3 3 0 1 1-6 0a3 3 0 1 1 6 0M4 16Q7 21 12 21',
+ orbit:'M3 17C-2 7 17 1 21 8S6 26 3 17ZM15 11a2 2 0 1 1 4 0a2 2 0 1 1-4 0',
+ wave:'M2 12Q7 -4 12 12T22 12M2 12Q7 28 12 12T22 12',
+ derivative:'M3 4Q11 34 21 4M7 22L22 9',
+ circle:'M21 12a9 9 0 1 1-18 0a9 9 0 1 1 18 0M12 12L18 5M3 12H21',
+ integral:'M18 4Q12 1 12 10V14Q12 23 6 20M7 12H17',
+ euler:'M3 20H9V15H14V10H20V4M3 16L16 4',
+ rc:'M2 12H9M9 5V19M15 5V19M15 12H22',
+ beam:'M2 15H22M3 20L6 15L9 20ZM15 20L18 15L21 20ZM12 2V12M8 8L12 12L16 8',
+ vibration:'M2 12Q5 -5 9 12T15 12T20 12H22',
+ control:'M6 6H18V14H6ZM2 10H6M18 10H22M20 10V19H4V10',
+ fourbar:'M2 20L6 9L16 4L22 20ZM4 9H8M14 4H18',
+ search:'M16 10a6 6 0 1 1-12 0a6 6 0 1 1 12 0M15 15L21 21',
+ sort:'M4 20V15M10 20V10M16 20V5M22 20V2',
+ bfs:'M9 3H15V9H9ZM12 9V12H5V16M12 12H19V16M2 16H8V22H2ZM16 16H22V22H16Z',
+ recursion:'M3 3H17V7H7V17H3ZM11 11H21V21H11Z',
+ melt:'M12 2Q-4 22 12 22Q28 22 12 2ZM8 15Q8 18 11 18',
+ logistic:'M2 20C19 20 5 4 22 4',
+ bayes:'M2 12a7 7 0 1 1 14 0a7 7 0 1 1-14 0M8 12a7 7 0 1 1 14 0a7 7 0 1 1-14 0',
+ distribution:'M2 19C9 19 7 4 12 4S15 19 22 19M2 20H22'
+};
+const subjects=['Physics','Mathematics','Engineering','Computer science','Other sciences'];
+let subject='All';
+for(const name of ['All',...subjects]){
+ const button=create('button',name);
+ button.onclick=()=>{subject=name;renderLibrary()};
+ $('#subjects').append(button);
+}
 function renderLibrary(){
  const list=$('#list');list.replaceChildren();
- const subjects=['Physics','Mathematics','Engineering','Computer science','Other sciences'];
- const paths=['M2 19 Q12 -11 22 19 M2 20H22','M2 12Q7 -3 12 12T22 12','M2 12H6L8 6L12 18L16 6L18 12H22','M8 6L2 12L8 18M16 6L22 12L16 18M14 3L10 21','M3 19V14M9 19V8M15 19V3M21 19V11'];
+ for(const b of $('#subjects').children)b.setAttribute('aria-pressed',b.textContent===subject);
  subjects.forEach((name,i)=>{
-   const items=lessons.filter(l=>(subjects.indexOf(l.group)===i||i===4&&!subjects.includes(l.group))&&
+   if(subject!=='All'&&subject!==name)return;
+   const items=lessons.filter(l=>(l.group===name||i===4&&!subjects.includes(l.group))&&
     (l.title+' '+l.id+' '+l.group+' '+l.intro+' '+name).toLowerCase().includes(filter.value.trim().toLowerCase()));
    if(!items.length)return;
-   const group=create('div','');group.append(create('h3',name));
+   const group=create('div','');group.dataset.subject=i;group.append(create('h3',name));
    for(const item of items){
      const b=create('button',item.title);
-     const ns='http://www.w3.org/2000/svg';
-     const svg=document.createElementNS(ns,'svg'),p=document.createElementNS(ns,'path');
-     svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('width','20');svg.setAttribute('height','20');
-     p.setAttribute('d',paths[i]);p.setAttribute('stroke','currentColor');p.setAttribute('fill','none');p.setAttribute('stroke-width','1.7');svg.append(p);b.prepend(svg);
+     b.prepend(symbol(lessonGlyphs[item.id]));
+     b.setAttribute('aria-label',item.title);
      b.setAttribute('aria-current',item.id===scene.id);
      b.onclick=()=>{dialog.close();if(item!==scene)load(item);canvas.focus({preventScroll:true})};
      group.append(b);
    }
    list.append(group);
  });
- if(!list.children.length)list.append(create('p','No matching lesson. Try a subject or ask Vashisth in chat.'));
+ if(!list.children.length)list.append(create('p','No lessons found. Try a different subject or search term.'));
 }
 $('#total').textContent=lessons.length;
-$('#browse').onclick=()=>{interrupt();draw();publish('library');filter.value='';renderLibrary();dialog.showModal();filter.focus()};
+$('#browse').onclick=()=>{
+ interrupt();draw();publish('library');filter.value='';subject='All';
+ renderLibrary();dialog.showModal();dialog.scrollTop=0;filter.focus();
+};
 filter.oninput=renderLibrary;
 filter.onkeydown=e=>{
  if(e.key!=='Enter'||e.isComposing)return;
@@ -1208,15 +1339,15 @@ function updateSend(){
  const stopping=!!pending;
  $('#send').textContent=stopping?'■':'↑';$('#send').setAttribute('aria-label',stopping?'Stop response':'Send question');
 }
-async function ask(question){
+async function ask(question,spoken=false,fromBook=false){
  if(!question.trim())return;
- const quick=shortcut(question,rate());
+ const quick=!fromBook&&shortcut(question,rate());
  if(quick){
    // Only a submitted speed command can resume a lesson interrupted by typing.
    operate({...quick,start:quick.start||(quick.kind==='speed'&&wasPlaying)});
    bubble(question,'user');
    const reply=scene.title+' · '+$('#live').textContent+' · '+$('#percent').textContent;
-   bubble(reply);pairs.push({question,reply});updateSend();return;
+   bubble(reply);pairs.push({question,reply});updateSend();if(spoken&&!$("#lite").checked)talk.speak(reply);return;
  }
  const interrupted=wasPlaying||!!frame;
  interrupt();draw();bubble(question,'user');
@@ -1238,6 +1369,7 @@ async function ask(question){
  }
  try{
    const payload={question,id:scene.id,state,history:pairs.slice(-3),revision:token,frame:current};
+   if($("#locale").value)payload.language=$("#locale").value;
    const outgoing=attachAttemptToPayload(payload,activeAttempt,{assessment:false});
    if(activeSelection&&activeSelection.lessonId===scene.id)
      outgoing.selection={id:activeSelection.id,lessonId:activeSelection.lessonId,revision:token};
@@ -1286,7 +1418,7 @@ async function ask(question){
    if(result.composed?.plan){
      const applied=tryApplyScenePlan(result.composed.plan,composedFrame);
      if(applied.ok){
-       composedFrame=applied.frame;draw();
+       setDepth(false);composedFrame=applied.frame;draw();
        const back=create('button','Return to lesson');back.type='button';
        back.onclick=()=>{composedFrame=null;draw();back.remove();};
        el.append(back);
@@ -1302,6 +1434,11 @@ async function ask(question){
        box.append(button);
      }
      el.append(box);
+   }
+   if(spoken&&!$('#lite').checked&&revision===token&&!frame){
+     // Keep the numerical receipt on screen. Read the explanation first.
+     const words=message.textContent.split('\n').filter(line=>!line.includes(' · ')&&!line.includes('vᵧ = ')).join(' ');
+     talk.speak(words.trim()||message.textContent);
    }
    pairs.push({question:question.slice(0,500),reply:reply.slice(0,900)});
  }catch(error){
@@ -1321,14 +1458,21 @@ $('form').onsubmit=e=>{
  if(pending){interrupt();draw();publish('stop');return}
  const question=input.value;
  if(!question.trim())return;
- input.value='';ask(question);
+ const spoken=talk.consume();input.value='';ask(question,spoken);
 };
 fetch('/status').then(r=>r.json()).then(status=>{
+ book.configure(status);languages.configure(status.indic);
+ talk.configure(status.lessonVoice&&status.connected);
  const states=status.states||{};
  const textState=states.text?.state??(status.connected?'configured':'unavailable');
- const label=v=>v==='configured'?'ready':v==='failed'?'failed':'unavailable';
- if(!status.connected&&textState!=='configured')$('#status').textContent='Tutor offline';
- else $('#status').textContent=`Text ${label(textState)} · Transcription ${label(states.transcription?.state??'unavailable')} · Narration ${label(states.narration?.state??'unavailable')}`;
+ const provider=status.provider==='compatible'?'OpenAI-compatible':status.provider==='sarvam'?'Sarvam':'DeepSeek';
+ const planner=status.animation?.provider==='compatible'?'OpenAI-compatible':status.animation?.provider==='deepseek'?'DeepSeek':'Sarvam';
+ if(!status.connected)$('#status').textContent='Tutor offline';
+ else if(status.animation&&status.animation.provider!==status.provider){
+   $('#status').textContent=planner+' edits · '+provider+' tutor';
+   $('#status').title='Questions and lesson context go to both providers.';
+ }
+ else $('#status').textContent=provider+(textState==='configured'?' configured':' unavailable');
  $('#status').dataset.textState=textState;
 }).catch(()=>$('#status').textContent='Disconnected');
 window.onhashchange=()=>{
