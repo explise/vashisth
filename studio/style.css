@@ -1,4 +1,5 @@
 :root{
+ --pilot-light:#132638;--plot-light:#122334;
  --scrim:rgb(3 9 15/.78);
  --bg:#0c131b;--side:#111b25;--inset:#0a121a;--raised:#1b2a37;--line:#293948;--edge:#637889;
  --ink:#eef4f8;--dim:#a7b7c5;--mint:#86efd1;--gold:#ffc477;--violet:#b6a2ff;--blue:#77bcff;
@@ -125,7 +126,6 @@ dialog::backdrop{background:var(--scrim)}
 .prediction-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 .prediction-actions button{border:1px solid var(--edge);background:var(--inset);min-height:42px;padding:8px 14px;border-radius:8px}
 .prediction-actions button.primary{background:var(--mint);color:var(--bg);font-weight:650;border-color:var(--mint)}
-.prediction-actions button:disabled{opacity:.55;cursor:default}
 .prediction-status{min-height:1.4em;color:var(--mint);font-size:14px}
 .prediction-choice-locked{color:var(--gold);font-weight:600}
 .prediction-reveal{font-size:16px;line-height:1.55}
@@ -221,3 +221,56 @@ body.focus aside,[hidden]{display:none!important}
 .delayed-review button{background:var(--raised);margin:4px 4px 4px 0;min-height:44px}
 .delayed-review form{order:0;padding:4px;display:flex;flex-wrap:wrap;gap:4px}
 .delayed-review input{background:var(--inset);border:0;min-width:0;flex:1 1 96px;padding:8px}
+
+/* A launch sketch shows the inputs only. Keep the trajectories behind the prediction. */
+.prediction-active main{height:auto;min-height:calc(100dvh - 64px);background:radial-gradient(ellipse at 27% 45%,var(--pilot-light),transparent 62%)}
+.prediction-active main>section{justify-content:center;padding:32px 0}
+.prediction-active .title{order:-1;margin:0 auto;width:min(92%,990px);padding:0 0 16px}
+.prediction-active h1{font-size:18px;color:var(--mint)}
+.prediction-panel{width:min(92%,990px);max-width:none;margin:0 auto;padding:clamp(20px,3vw,42px);border-radius:22px}
+.prediction-panel:has(.launch-sketch){display:grid;grid-template-columns:40% minmax(0,1fr);column-gap:6%;align-items:center}
+.launch-sketch{grid-column:1;grid-row:1/7;width:100%;color:var(--mint)}
+.prediction-panel:has(.launch-sketch)>:not(svg){grid-column:2}
+.prediction-panel h2{font-size:clamp(25px,2.45vw,36px)}
+.prediction-language{margin:4px 0}
+.prediction-language select{margin-left:8px}
+.prediction-conditions{margin:12px 0 18px}
+.prediction-choices{min-width:0;border:none;margin:0;padding:0}
+.prediction-choices legend{padding:0;margin-bottom:8px;font-size:18px}
+.prediction-choices .prediction-option{margin-top:8px;border:1px solid var(--line);padding:11px 14px;background:var(--inset);border-radius:10px}
+.prediction-choices .prediction-option:is(:hover,:has(:checked)){border-color:var(--mint);background:var(--raised)}
+.prediction-actions{margin-top:22px}
+.prediction-actions button:disabled{opacity:1;background:var(--raised);color:var(--dim);border-color:var(--line);cursor:not-allowed}
+.prediction-status{margin:10px 0 0}
+.prediction-panel[data-state=revealed] .prediction-status,.lesson-tools .idle{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+.lesson-tools{flex-flow:row wrap;align-items:center}
+.lesson-tools p,.compare-panel,.checkpoint-preview,.mark-confirm{flex-basis:100%}
+.lesson-tools p{margin:0;color:var(--dim)}
+.lesson-tools button{border-radius:7px}
+.file-bar{flex-basis:100%;gap:4px}
+.file-bar button{background:transparent;color:var(--dim);border-color:transparent;padding-inline:7px}
+.file-bar button:is(:hover,:focus-visible){color:var(--mint);background:var(--raised)}
+.file-bar .save-checkpoint{color:var(--mint);padding-left:0}
+.deck{padding-block:15px}
+.stage{background:radial-gradient(ellipse at center,var(--plot-light),transparent 72%)}
+#stats{padding-bottom:16px}
+#params{padding-top:10px}
+#params label{gap:2px}
+#ideas button{width:100%;padding:11px 14px;border-radius:11px}
+#ideas button:before{order:1;margin-left:auto}
+#chat form{border-radius:14px;background:var(--bg);border-color:var(--edge)}
+#chat form:focus-within{border-color:var(--mint)}
+@media(max-width:880px){
+ .prediction-active main>section{padding:20px 0;justify-content:flex-start}
+ .prediction-panel:has(.launch-sketch){display:flex;align-items:stretch}
+ .launch-sketch{height:132px}
+ .prediction-active .title{padding-bottom:10px}
+ .prediction-choices legend{font-size:16px}
+ .prediction-actions button{flex:auto;padding-inline:8px}
+ .file-bar button{min-height:40px}
+}
+@media(prefers-reduced-motion:no-preference){
+ button,.prediction-option{transition:background-color .16s,border-color .16s,color .16s}
+ .launch-sketch{animation:draw-in .45s ease-out}
+ @keyframes draw-in{from{opacity:0;transform:translateY(6px)}}
+}

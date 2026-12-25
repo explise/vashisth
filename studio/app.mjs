@@ -442,6 +442,7 @@ function removeMarkedPoint(){
 }
 function updateMarkerUI(s,t){
  const status=$('#marker-status');
+ if(status)status.classList.toggle('idle',markedPoint?.lessonId!==scene.id);
  const markBtn=$('#mark-point'),remove=$('#remove-mark');
  if(markBtn)markBtn.textContent=markedPoint&&markedPoint.lessonId===scene.id?'Return to mark':'Mark graph point';
  if(remove)remove.hidden=!markedPoint||markedPoint.lessonId!==scene.id;
@@ -550,7 +551,7 @@ function setupLessonTools(){
  setupFileTools(tools);
 }
 function checkpointStatus(text){
- const el=$('#checkpoint-status');if(el)el.textContent=text;
+ const el=$('#checkpoint-status');if(el){el.classList.remove('idle');el.textContent=text;}
 }
 function saveCheckpointAction(){
  const result=checkpointStore.save({lessonId:scene.id,state,speed:rate()});
@@ -656,7 +657,7 @@ function setupFileTools(tools){
  add('Export scene file',exportSceneFileAction,'export-scene-file');
  add('Import scene file',importSceneFileAction,'import-scene-file');
  tools.append(bar);
- const status=create('p','No checkpoint saved.','checkpoint-status');status.id='checkpoint-status';status.setAttribute('role','status');status.setAttribute('aria-live','polite');
+ const status=create('p','No checkpoint saved.','checkpoint-status idle');status.id='checkpoint-status';status.setAttribute('role','status');status.setAttribute('aria-live','polite');
  const preview=create('div','','checkpoint-preview');preview.id='checkpoint-preview';preview.hidden=true;
  tools.append(status,preview);
 }
@@ -765,6 +766,7 @@ function renderPilotPanel(){
  const status=create('p','','prediction-status');status.id='prediction-status';
  status.setAttribute('role','status');status.setAttribute('aria-live','polite');panel.append(status);
  panel.dataset.state='predict';
+ panel.prepend($('#launch-sketch').content.cloneNode(true));
 }
 function openAssessmentSetup(){
  activePrediction={kind:'assessment-setup'};
