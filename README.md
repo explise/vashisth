@@ -84,3 +84,7 @@ live.mjs checks expected scene selection and curve where specified. audit.mjs re
 - The audit and optional live runs remain manual/optional because the audit answers are not automatically graded. The classifier helper tests now require locally verified counts and reject contradictory claims.
 - Human-subject protocol items (E1/E3/E4 and related learner-study issues #27–#29, #44, #64, #74–#80) have no participant observations in this repository; they remain open/blocked pending consented human sessions.
 - The rendered Hallmark check retained the advisory findings and the mandatory stamp check. The existing Vashisth design does not include Hallmark's optional CSS branding stamp. Desktop and phone diagrams were also reviewed visually.
+
+### Learner studies
+
+The [facilitator guide](studio/studies/field-guide.md) covers all 12 pending questions, the opt-in local worksheet and speech rehearsals, and offline aggregate scoring. Practice also supports an optional 48–72 hour calculus review. No participant outcomes are included.

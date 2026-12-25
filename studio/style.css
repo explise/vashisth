@@ -216,3 +216,8 @@ body.focus aside,[hidden]{display:none!important}
 .receipt{font-size:13px;line-height:1.5;color:var(--mint);padding:0 0 8px;margin:0 0 10px;border-bottom:1px solid var(--line)}
 
 @media(max-width:350px){.brand{font-size:19px;padding-right:0}#browse{gap:4px}}
+.delayed-review{border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:16px}
+.delayed-review strong,.delayed-review button{color:var(--mint)}
+.delayed-review button{background:var(--raised);margin:4px 4px 4px 0;min-height:44px}
+.delayed-review form{order:0;padding:4px;display:flex;flex-wrap:wrap;gap:4px}
+.delayed-review input{background:var(--inset);border:0;min-width:0;flex:1 1 96px;padding:8px}

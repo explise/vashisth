@@ -356,3 +356,26 @@ test('#75 delayed review uses 48–72 hour test-clock boundaries and distinguish
   assert.equal(feasibilityDecision({assigned:12,succeededUnaided:7}).met,false);
   assert.equal(feasibilityDecision({assigned:12,succeededUnaided:8}).decision,'proceed-to-plan-controlled-comparison');
 });
+test('delayed review rejects a late first answer and a second final answer',()=>{
+  const assistedAt=1000*HOUR;
+  const at=h=>assistedAt+h*HOUR;
+  const item=findItem('vel-2t3-2');
+
+  let clock=at(48);
+  const late=createDelayedReview({skillId:'instantaneous-velocity',item,assistedAt,now:()=>clock});
+  assert.equal(late.start().started,true);
+  clock=at(73);
+  const lateFirst=late.submitFirst('16');
+  assert.notEqual(lateFirst.locked,true);
+  assert.equal(late.state().firstLocked,false);
+  assert.equal(late.finish().outcome,'unattempted');
+
+  const finished=createDelayedReview({skillId:'instantaneous-velocity',item,assistedAt,now:()=>at(48)});
+  finished.start();
+  finished.submitFirst('16');
+  finished.requestHelp();
+  assert.equal(finished.submitFinal('3').outcome,'delayed-missed');
+  finished.submitFinal('24');
+  assert.equal(finished.state().outcome,'delayed-missed');
+  assert.equal(finished.finish().outcome,'delayed-missed');
+});

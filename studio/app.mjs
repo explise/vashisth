@@ -1,3 +1,4 @@
+import {updateReview,offerReview} from './review-panel.mjs';
 import {lessons,lookup} from './catalog.mjs';
 import {defaults,apply,controls,read} from './core.mjs';
 import {graphics} from './drawing.mjs';
@@ -879,6 +880,7 @@ function maybeOpenPilotPrediction(){
  if(pilot.shouldShow())renderPilotPanel();
 }
 function tab(quiz){
+ if(quiz&&scene.id==='derivative')updateReview($('#exercise'));
  $('#exercise').hidden=!quiz;$('#chat').hidden=quiz;
  $('#ask').setAttribute('aria-pressed',!quiz);$('#quiz').setAttribute('aria-pressed',quiz);
 }
@@ -897,7 +899,7 @@ function renderRevisionControls(panel){
    status.textContent=(practiceStore.optedIn()?'Kept on this device for this browser. ':'Tab-only by default. ')+practiceStore.disclosure;
  };
  keep.onclick=()=>{const result=practiceStore.optIn();if(!result.ok)status.textContent=result.reason;refresh();};
- erase.onclick=()=>{const result=practiceStore.erase();refresh();status.textContent=result.note||'Practice record erased.';};
+ erase.onclick=()=>{const result=practiceStore.erase();refresh();panel.querySelector(".delayed-review")?.remove();status.textContent=result.note||'Practice record erased.';};
  details.append(status,keep,erase,listWrap);
  refresh();panel.append(details);
 }
@@ -997,7 +999,10 @@ function renderDerivativePractice(panel){
      if(!res.valid){feedback=res.message;render();return;}
      derivativeEvidence.recordResponse({skillId:item.skillId,itemId:item.id,correct:res.correct,hintUsed});
      if(res.correct){
-       if(!derivativeSolved.includes(item.id))derivativeSolved.push(item.id);
+       if(!derivativeSolved.includes(item.id)){
+         derivativeSolved.push(item.id);
+         if(hintUsed)offerReview(panel,item.skillId);
+       }
        const rec=recommendNext({skillId:item.skillId,history:derivativeEvidence.attempts(),solved:derivativeSolved});
        recommendation=rec;derivativeFieldValue='';
        feedback='Correct. '+rec.explanation;
