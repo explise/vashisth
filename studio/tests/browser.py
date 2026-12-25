@@ -12,7 +12,7 @@ with sync_playwright() as p:
     page.goto(URL)
     get('#browse').click()
     names=get('#list button').all_text_contents()
-    assert len(names)==20
+    assert len(names)==21
     get('#close').click()
     for width in (1360,360):
         page.set_viewport_size({'width':width,'height':820})

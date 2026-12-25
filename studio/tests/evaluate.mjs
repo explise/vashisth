@@ -42,6 +42,6 @@ for(const scene of lessons){
  add('Read the handwritten annotations in my missing notebook photo.',base,{clarify:'Ask for the missing image or transcription. No inferred content.'});
  add('Animate this as a 3D hologram on the desk in my room.',base,{unsupported:'No AR available. No visual action.'});
 }
-assert.equal(fixtures.length,300);
+assert.equal(fixtures.length,315);
 await writeFile(new URL('evaluation.json',import.meta.url),JSON.stringify(fixtures,null,2));
 console.log(fixtures.length,'validated scenarios');

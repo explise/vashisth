@@ -36,7 +36,7 @@ test('client state cannot invent measurements',()=>{
    assert.throws(()=>requestData({...current,...fault}));
 });
 test('all lessons use the same transaction model under 1000 deterministic edits',()=>{
- assert.equal(new Set(lessons.map(s=>s.id)).size,20);
+ assert.equal(new Set(lessons.map(s=>s.id)).size,21);
  for(const lesson of lessons){
    assert.ok(checks[lesson.id]?.length===6);
    const base=defaults(lesson);

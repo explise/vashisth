@@ -10,6 +10,8 @@ import {
 import {detectAmbiguity,parseExplicitSpeed,resolveClarification} from './clarify.mjs';
 import {validActiveAttempt,shouldAttachAttempt,formatActiveAttempt} from './active-attempt.mjs';
 import {isHintRequest,requestedHintStage,guardHintDraft,hintLadders} from './hints.mjs';
+import {planCompositionRequest} from './planner.mjs';
+import {MODEL_REGISTRY,validateModelParams} from './adapters.mjs';
 import {observe} from './observations.mjs';
 import { action,apply,record,schema } from './core.mjs';
 import { lessons,lookup } from './catalog.mjs';
@@ -68,8 +70,16 @@ export function requestData(data){
     attempt=validActiveAttempt(data.attempt);
     if(!attempt)throw Error('Invalid active attempt');
   }
+  let composedContext=null;
+  if(data.composedContext!==undefined&&data.composedContext!==null){
+    const c=data.composedContext;
+    if(!record(c)||typeof c.model!=='string'||!Object.hasOwn(MODEL_REGISTRY,c.model))throw Error('Invalid composition context');
+    let params;
+    try{params=validateModelParams(c.model,c.params??{});}catch{throw Error('Invalid composition context');}
+    composedContext={model:c.model,params};
+  }
   const result={id:scene.id,state,question:data.question,revision:data.revision,history};
-  return {...result,playback:context(data.frame,result),clarification,attempt};
+  return {...result,playback:context(data.frame,result),clarification,attempt,composedContext};
 }
 function resolve(data,plan){
   const speed=data.playback?.speed??1;
@@ -152,6 +162,18 @@ export async function teach(data,complete,confirm){
   const ambiguous=detectAmbiguity(question,id,state);
   if(ambiguous)
     return {revision,mode:'clarify',command:null,reply:ambiguous.question,clarification:{...ambiguous},evidence:'',checks:[]};
+  const planningContext=data.composedContext
+    ?{lessonId:data.composedContext.model,state:data.composedContext.params,revision,requestRevision:data.requestRevision??revision}
+    :{lessonId:id,state,revision,requestRevision:data.requestRevision??revision};
+  const composition=planCompositionRequest(question,planningContext);
+  if(composition){
+    if(composition.status==='plan')
+      return {revision,mode:'simulate',command:null,composed:{plan:composition.plan},
+        reply:`Composed view ready: ${composition.plan.title}.`,evidence:'',checks:[]};
+    const mode=composition.status==='unsupported'?'unsupported':'clarify';
+    return {revision,mode,command:null,reply:composition.message,evidence:'',checks:[],
+      ...(composition.missing?{missing:composition.missing}:{})};
+  }
   let plan,command=null;
   const query={active:id,question,currentValues:state,playback:data.playback,lastTurn:history.at(-1)};
   const mathPlot=/\b(point [ab]|secant|tangent|gap|derivative)\b/i.test(question)&&/\b(sin|cos|sine|cosine|square|cube|parabola)\b/i.test(question);

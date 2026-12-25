@@ -14,6 +14,9 @@ import {selectNextDerivative,gradeDerivative,findItem} from './derivative-bank.m
 import {createEvidenceLedger} from './evidence.mjs';
 import {recommendNext,skipRecommendation} from './recommend.mjs';
 import {prerequisitePath,concepts} from './concepts.mjs';
+import {applyScenePlan,tryApplyScenePlan} from './sceneplan.mjs';
+import {renderComposedFrame} from './composed.mjs';
+import {flightSyncedPlan} from './synced.mjs';
 
 const $=q=>document.querySelector(q);
 function create(tag,text,cls=''){
@@ -25,6 +28,7 @@ const dialog=$('dialog'),filter=$('#filter'),time=$('#time'),play=$('#play');
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
 let scene,state,frame=0,revision=0,pending=null,pairs=[],gesture=null,bindings=[];
 let undoButton,previous,activeAttempt=null,pendingClarify=null,practiceHintStage=0,derivativeFieldValue='';
+let composedFrame=null,syncedFlight=false;
 const practiceStore=createPracticeStore();
 const derivativeEvidence=createEvidenceLedger();
 const derivativeSolved=[];
@@ -75,7 +79,21 @@ const labels={sin:'sin x',cos:'cos x',abs:'|x|',square:'x²',cube:'x³'};
 function draw(){
  const {s,t}=controls(scene,state);
  g.c.clearRect(0,0,g.w,g.h);g.c.save();
- try{scene.draw(g,s,t)}finally{g.c.restore()}
+ try{
+   if(composedFrame)renderComposedFrame(g,composedFrame,{width:g.w,height:g.h});
+   else if(syncedFlight&&scene.id==='flight'){
+     const frame=applyScenePlan(flightSyncedPlan({angle:s.angle,speed:s.speed},t));
+     renderComposedFrame(g,frame,{width:g.w,height:g.h});
+     const current=frame.views.find(v=>v.type==='plot').current;
+     const readout=$('#synced-readout');
+     if(readout){
+       const sign=current.y>0?'+':'';
+       readout.textContent=`Vertical velocity ${sign}${current.y.toFixed(2)} ${current.unit} · physical time ${current.x.toFixed(3)} s · playback ${rate()}×`;
+       readout.hidden=false;
+     }
+   }else scene.draw(g,s,t);
+ }finally{g.c.restore()}
+ $('#formula').textContent=composedFrame?composedFrame.title:syncedFlight&&scene.id==='flight'?'Synchronized projectile views':scene.formula;
  const stats=Object.entries(read(scene,state));
  const container=$('#stats');
  if(container.childElementCount!==stats.length){
@@ -114,10 +132,15 @@ function interrupt(){
    pending=null;updateSend();
  }
 }
+function limitClamp(lesson,snapshot){
+ if(!lesson.limitT)return snapshot;
+ const lim=lesson.limitT(snapshot);
+ return lim!==null&&lim!==undefined&&lim<1&&snapshot.t>lim?{...snapshot,t:lim}:snapshot;
+}
 function edit(patch,event='edit'){
  discardUndo();
  const keep=!!frame&&event==='edit';
- interrupt();state=apply(scene,state,patch);if(keep)animate();else draw();publish(event);
+ interrupt();state=limitClamp(scene,apply(scene,state,patch));if(keep)animate();else draw();publish(event);
 }
 function animate(){
  stop();
@@ -126,6 +149,10 @@ function animate(){
  function tick(now){
    state.t=clamp(state.t+Math.min(100,Math.max(0,now-last))*Number($('#speed').value)/(1000*scene.duration));
    last=now;
+   const lim=scene.limitT?scene.limitT(state):null;
+   if(lim!==null&&lim!==undefined&&lim<1&&state.t>=lim){
+     state.t=lim;frame=0;draw();publish('ended');announce('Reached geometric limit');return;
+   }
    frame=state.t>=1?0:requestAnimationFrame(tick);draw();
    if(!frame){publish('ended');announce('Ended')}
    else if(now-lastTick>1000){lastTick=now;publish('tick')}
@@ -136,7 +163,7 @@ function operate(op){
  if(op.kind!=='pause')discardUndo();
  const {start,...operation}=op;
  const next=transport(scene,state,{speed:rate(),playing:!!frame||!!start},operation);
- interrupt();state=next.state;$('#speed').value=next.speed;
+ interrupt();state=limitClamp(scene,next.state);$('#speed').value=next.speed;
  if(next.playing)animate();else draw();
  publish(op.kind);
  const status={next:'Stepped forward',previous:'Stepped back',pause:'Paused',seek:'Seek complete'}[op.kind];
@@ -402,6 +429,21 @@ function practice(){
    actions.append(askBtn,clearBtn);
  };
  const options=[right,b,c],offset=(lessons.indexOf(scene)*7+1)%3;
+ if(scene.id==='flight'){
+   const sync=create('button',syncedFlight?'Hide synchronized views':'Show synchronized views','synced-toggle');sync.type='button';
+   sync.onclick=()=>{
+     syncedFlight=!syncedFlight;
+     let readout=$('#synced-readout');
+     if(syncedFlight&&!readout){
+       readout=create('p','','synced-readout');readout.id='synced-readout';readout.setAttribute('role','status');readout.setAttribute('aria-live','polite');
+       $('.deck').append(readout);
+     }
+     if(readout)readout.hidden=!syncedFlight;
+     sync.textContent=syncedFlight?'Hide synchronized views':'Show synchronized views';
+     draw();announce(syncedFlight?'Synchronized views shown':'Lesson view shown');
+   };
+   extraActions.append(sync);
+ }
  panel.replaceChildren(create('h3',question));
  for(let i=0;i<3;i++){
    const ans=options[(i+offset)%3];
@@ -460,6 +502,7 @@ function practice(){
  renderRevisionControls(panel);
 }
 function configure(lesson,snapshot){
+ composedFrame=null;
  const switching=scene&&scene!==lesson;
  if(switching){activeAttempt=null;pendingClarify=null;}
  previous=switching?null:state&&{...state};
@@ -484,9 +527,13 @@ function configure(lesson,snapshot){
 }
 function load(lesson,event='open'){
  discardUndo();interrupt();pairs=[];thread.replaceChildren();input.value='';$('#speed').value='1';
- activeAttempt=null;pendingClarify=null;practiceHintStage=0;
+ activeAttempt=null;pendingClarify=null;practiceHintStage=0;composedFrame=null;syncedFlight=false;
+ syncedReadoutRemove();
  configure(lesson,defaults(lesson));bubble(lesson.intro);publish(event);previous={...state};$('#summary').textContent='';
  window.scrollTo(0,0);
+}
+function syncedReadoutRemove(){
+ const readout=$('#synced-readout');if(readout)readout.remove();
 }
 $('#reset').onclick=()=>load(scene,'reset');
 $('#focus').onclick=()=>{
@@ -550,7 +597,7 @@ async function ask(question){
  const current={...snapshot('ask'),interrupted};
  function commit(command){
    const lesson=lookup(command.id);
-   const next=apply(lesson,{},command.state);
+   const next=limitClamp(lesson,apply(lesson,{},command.state));
    const before={lesson:scene,state:{...state},speed:rate()};
    if(command.speed)$('#speed').value=command.speed;
    configure(lesson,next);
@@ -563,6 +610,10 @@ async function ask(question){
  try{
    const payload={question,id:scene.id,state,history:pairs.slice(-3),revision:token,frame:current};
    const outgoing=attachAttemptToPayload(payload,activeAttempt,{assessment:false});
+   if(composedFrame){
+     const node=composedFrame.plan.nodes[0];
+     outgoing.composedContext={model:node.model,params:node.params};
+   }
    const clarifyRelevant=pendingClarify&&pendingClarify.lessonId===scene.id&&
      (question.length<=100||/launch|playback|animation|speed|m\/s|cancel|never|radd|नहीं|रद्द|प्रक्षेपण|एनिमेशन|प्लेबैक|गति/i.test(question));
    if(clarifyRelevant)outgoing.clarification=pendingClarify;
@@ -599,6 +650,17 @@ async function ask(question){
    message.textContent=reply+(command?.play&&motion.matches?'\nPress Play or step through the scene.':'');
    if(result.evidence)el.append(create('div',result.evidence,'evidence'));
    if(Array.isArray(result.checks)&&result.checks.length)el.append(checkPanels(result.checks));
+   if(result.composed?.plan){
+     const applied=tryApplyScenePlan(result.composed.plan,composedFrame);
+     if(applied.ok){
+       composedFrame=applied.frame;draw();
+       const back=create('button','Return to lesson');back.type='button';
+       back.onclick=()=>{composedFrame=null;draw();back.remove();};
+       el.append(back);
+     }else{
+       message.textContent='The composed view was rejected; the previous frame was kept.';
+     }
+   }
    if(result.clarification?.options?.length){
      const box=create('div','','clarify-options');
      for(const opt of result.clarification.options){

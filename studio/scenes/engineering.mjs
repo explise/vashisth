@@ -1,4 +1,7 @@
 // Drive the schematic, chart and readouts from the same physical sample.
+import {poseAt,rockerRate,geometricLimit,rockerRateCurve,FOURBAR_DEFAULTS} from '../fourbar.mjs';
+import {fittedViewport,renderPrimitives,describePrimitives} from '../primitives.mjs';
+import {MODEL_REGISTRY} from '../adapters.mjs';
 const group='Engineering'
 const fmt=(v,n=3)=>Number(v.toFixed(n)).toString()
 const clamp=v=>Math.max(0,Math.min(1,v))
@@ -191,6 +194,82 @@ export function feedback({gain},t){
   const error=Math.exp(-time)*residual
   return {time,error,value:1-error,overshoot:gain>1?100*Math.exp(-Math.PI/d):0}
 }
+function fourbarAt(s,t){
+  const lim=geometricLimit(s);
+  const requested=clamp(t);
+  const effective=lim.fullTurn?requested:Math.min(requested,lim.limitT);
+  const angleDeg=effective*360;
+  const pose=poseAt(s,angleDeg);
+  const rate=pose.feasible&&!pose.limit?rockerRate(s,angleDeg,FOURBAR_DEFAULTS.crankRateRadPerSec):null;
+  return {lim,requested,effective,angleDeg,pose,rate,stopped:!lim.fullTurn&&requested>lim.limitT+1e-9};
+}
+const fourbar={
+  id:'fourbar',group,title:'Four-bar linkage',formula:'|O₄ − A(θ)| ≤ b + c',
+  intro:'A planar crank–coupler–rocker linkage with fixed pivots. Lengthen the crank to find the geometric reach limit; the rocker rate plot is bound to the same crank angle.',
+  questions:['Why does the rocker stop?','What changes if the crank shortens?'],
+  params:{
+    ground:['Ground',60,100,5,80,'mm'],
+    crank:['Crank',10,60,1,10,'mm'],
+    coupler:['Coupler',35,70,5,55,'mm'],
+    rocker:['Rocker',35,60,5,45,'mm']
+  },
+  start:.08,steps:60,duration:12,progress:'Crank angle',
+  limitT(s){const lim=geometricLimit(s);return lim.fullTurn?null:lim.limitT;},
+  metrics(s,t){
+    const a=fourbarAt(s,t);
+    const rocker=a.pose.feasible?fmt(a.pose.rockerAngle*180/Math.PI,1)+'°':'Unavailable';
+    return {'Crank angle':fmt(a.angleDeg,1)+'°',Rocker:rocker,'Rocker rate':a.rate===null?'At limit':fmt(a.rate,3)+' rad/s'};
+  },
+  drag(g,s,t,x){return {t:clamp((x-40)/(g.w-80))}},
+  draw(g,s,t){
+    const {w,h,text,line,dot,path,rect,arrow,ink,dim,mint,gold,violet,grid}=g;
+    const a=fourbarAt(s,t);
+    const wide=w>=560;
+    const diagramW=wide?w*.48:w;
+    const diagramH=wide?h:h*.52;
+    const plotX=wide?w*.5:0, plotY=wide?0:h*.53, plotW=wide?w*.49:w, plotH=wide?h:h*.47;
+    // Diagram through shared primitives.
+    const maxLen=Math.max(s.crank,s.coupler,s.rocker)+8;
+    // Keep a fixed symmetric frame so points move smoothly.
+    const spanY=Math.max(s.crank,s.rocker,s.coupler*.6,20);
+    const fixed={xmin:-Math.max(s.crank,12)-4,xmax:s.ground+Math.max(s.crank,12)+4,ymin:-spanY-8,ymax:spanY+8};
+    const vp=fittedViewport({bounds:fixed,width:diagramW-8,height:diagramH-34,padding:24});
+    const elements=MODEL_REGISTRY.fourbar.diagram({...s,crankAngleDeg:a.angleDeg});
+    renderPrimitives(g,elements,vp);
+    text('Physical crank rate '+FOURBAR_DEFAULTS.crankRateRadPerSec+' rad/s · playback is separate',diagramW/2,18,dim,11);
+    if(a.stopped||a.pose.limit){
+      text('Geometric limit at '+fmt(a.angleDeg,1)+'°',diagramW/2,diagramH-14,gold,12);
+    }else{
+      text('Rocker '+fmt(a.pose.rockerAngle*180/Math.PI,1)+'°',diagramW/2,diagramH-14,dim,12);
+    }
+    // Synchronized rocker angular velocity curve; null at the 90° limiting fixture.
+    const endAngle=a.lim.fullTurn?360:a.lim.limitAngleDeg;
+    const plotEnd=Math.max(.5,endAngle);
+    const curve=rockerRateCurve(s,{limitDeg:endAngle,samples:120});
+    const finite=curve.points.map(p=>p.value).filter(Number.isFinite);
+    const maxRate=Math.max(.25,...finite.map(Math.abs)) * 1.12;
+    const plotBounds={xmin:0,xmax:plotEnd,ymin:-maxRate,ymax:maxRate};
+    const pvp=fittedViewport({bounds:plotBounds,width:plotW-8,height:plotH-30,padding:38});
+    if(wide){g.c?.save?.();g.c?.translate?.(plotX,plotY);}
+    else if(g.c?.save){g.c.save();g.c.translate(plotX,plotY);}
+    // Map plot points manually through pvp; renderPrimitives uses viewport coordinates.
+    const plotElements=[
+      {id:'rocker-axes',kind:'axes',x:{min:0,max:plotEnd,label:'Crank angle',unit:'°'},y:{min:-maxRate,max:maxRate,label:'Rocker rate',unit:'rad/s'}},
+      ...curve.segments.map((seg,i)=>({id:'rocker-seg-'+(i+1),kind:'path',points:seg.map(p=>[p.thetaDeg,p.value]),color:mint,width:2.3,unit:'rad/s'})),
+      {id:'rocker-limit',kind:'segment',from:[endAngle,-maxRate],to:[endAngle,maxRate],color:violet,width:1.2,dash:[4,4],unit:'°'}
+    ];
+    if(a.rate!==null&&a.pose.feasible&&a.angleDeg<=endAngle+1e-9){
+      plotElements.push({id:'rocker-current',kind:'joint',at:[a.angleDeg,a.rate],r:4.5,color:gold,unit:'rad/s'});
+      plotElements.push({id:'rocker-cursor',kind:'segment',from:[a.angleDeg,-maxRate],to:[a.angleDeg,a.rate],color:gold,width:1,dash:[4,4],unit:'rad/s'});
+    }
+    renderPrimitives(g,plotElements,pvp);
+    if(a.lim.fullTurn)text('Rocker rate (rad/s) · full turn',plotW/2,16,ink,12,'center',600);
+    else text('Rocker rate (rad/s) · limit at '+fmt(endAngle,1)+'°',plotW/2,16,ink,12,'center',600);
+    if(a.rate===null)text('Undefined at limit — no finite rate',plotW/2,plotH-12,gold,12);
+    else text('Signed rate '+fmt(a.rate,3)+' rad/s at '+fmt(a.angleDeg,1)+'°',plotW/2,plotH-12,dim,12);
+    if(g.c?.restore)g.c.restore();
+  }
+};
 const control={
   id:'control',group,title:'Feedback step response',formula:'T(s) = K / (s² + 2s + K)',
   intro:'Apply a unit step from rest with unity negative feedback. Change the gain or drag through time to see how much the output overshoots the target.',
@@ -226,4 +305,4 @@ const control={
       ticks:[0,2,4,6,8].map(v=>[v/8,v])})
   }
 }
-export default [rc,beam,vibration,control]
+export default [rc,beam,vibration,control,fourbar]

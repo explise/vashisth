@@ -91,6 +91,7 @@ dialog::backdrop{background:var(--scrim)}
 #list h3{color:var(--dim);margin:12px 0 8px;font-size:14px;font-weight:500}
 #list button{display:flex;width:100%;justify-content:start;font-size:16px;padding:8px;text-align:left}
 #list button[aria-current=true]{background:var(--raised);color:var(--mint)}
+.synced-readout{font-size:13px;color:var(--gold);padding:8px 2.6vw 0;margin:0}
 #list svg{flex:none;color:var(--mint)}
 body.focus main{grid-template-columns:1fr}
 body.focus aside,[hidden]{display:none!important}
