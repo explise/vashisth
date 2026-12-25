@@ -50,3 +50,15 @@ Everything else—opening question, explanation, language, study time, assessmen
 - [ ] Learning-design sign-off recorded (name/date outside participant records).
 
 Do not enroll participants with unresolved differences.
+
+## Current review status
+
+Side-by-side comparison of the interactive script and the static facilitator script found no mismatches in opening prediction, reveal wording, launch conditions, units, language options, study time or assessment assignment.
+
+Items still needing a named human before enrollment:
+
+- [ ] Learning-design sign-off recorded outside participant records.
+- [ ] Native-speaker review of Hindi and Hinglish scripts (degrees, m/s and equal-distance wording).
+- [ ] Facilitator dry-run confirming the still frames advance at the documented checkpoints without extra hints.
+
+Until those are resolved, do not enroll participants; the preparation itself is complete and reproducible from this folder.
