@@ -17,6 +17,9 @@ import {prerequisitePath,concepts} from './concepts.mjs';
 import {applyScenePlan,tryApplyScenePlan} from './sceneplan.mjs';
 import {renderComposedFrame} from './composed.mjs';
 import {flightSyncedPlan} from './synced.mjs';
+import {lessonSelectables,selectionInfo,formatSelection} from './selection.mjs';
+import {createBaseline,compareReadout,formatReadoutRows,baselineSummary} from './compare.mjs';
+import {feedback as engineeringFeedback,response as engineeringResponse} from './scenes/engineering.mjs';
 
 const $=q=>document.querySelector(q);
 function create(tag,text,cls=''){
@@ -29,6 +32,8 @@ const motion=matchMedia('(prefers-reduced-motion: reduce)');
 let scene,state,frame=0,revision=0,pending=null,pairs=[],gesture=null,bindings=[];
 let undoButton,previous,activeAttempt=null,pendingClarify=null,practiceHintStage=0,derivativeFieldValue='';
 let composedFrame=null,syncedFlight=false;
+let activeSelection=null,pinnedBaseline=null,markedPoint=null;
+let compareSignature='',markSignature='',selectionSignature='';
 const practiceStore=createPracticeStore();
 const derivativeEvidence=createEvidenceLedger();
 const derivativeSolved=[];
@@ -93,6 +98,21 @@ function draw(){
      }
    }else scene.draw(g,s,t);
  }finally{g.c.restore()}
+ if(!composedFrame&&!syncedFlight){
+   if(pinnedBaseline&&pinnedBaseline.lessonId===scene.id&&scene.compareCurve){
+     const segments=scene.compareCurve(g,s,pinnedBaseline.params);
+     for(const seg of segments)if(seg.length>=2)g.path(seg,'#b6a2ff',2,[6,4]);
+     g.text('Pinned baseline',g.w-12,34,'#b6a2ff',11,'right',600);
+   }
+   if(activeSelection&&scene.selectionBounds){
+     const b=scene.selectionBounds(g,s,t,activeSelection.id);
+     if(b){
+       g.rect(b.x,b.y,b.w,b.h,'#ffc47718',6);
+       g.path([[b.x,b.y],[b.x+b.w,b.y],[b.x+b.w,b.y+b.h],[b.x,b.y+b.h],[b.x,b.y]],'#ffc477',2,[5,3]);
+     }
+   }
+   if(markedPoint&&markedPoint.lessonId===scene.id)drawMarkedPoint(g,s,t);
+ }
  $('#formula').textContent=composedFrame?composedFrame.title:syncedFlight&&scene.id==='flight'?'Synchronized projectile views':scene.formula;
  const stats=Object.entries(read(scene,state));
  const container=$('#stats');
@@ -120,12 +140,16 @@ function draw(){
    if(el.value!==String(state[key]))el.value=state[key];
    if(out)out.textContent=String(state[key])+(unit?(unit==='°'||unit==='%'?'':' ')+unit:'');
  }
+ if($('#selection-status'))updateSelectionUI(s,t);
+ if($('#compare-panel'))updateCompareUI(s,t);
+ if($('#marker-status'))updateMarkerUI(s,t);
 }
 function stop(){
  cancelAnimationFrame(frame);frame=0;
 }
 function interrupt(){
  stop();revision++;wasPlaying=false;
+ if(activeSelection)activeSelection={...activeSelection,revision};
  if(pending){
    pending.controller.abort();
    pending.el.textContent=pending.applied?'Edit applied. Explanation stopped.':'Stopped before applying changes.';
@@ -195,10 +219,12 @@ function pointer(e){
 canvas.onpointerdown=e=>{
  if(!e.isPrimary||e.button!==0)return;
  const defer=e.pointerType==='touch'&&scene.id==='flight';
- gesture={id:e.pointerId,defer,x0:e.clientX,y0:e.clientY};
+ const selectionGesture=lessonSelectables(scene.id).length>0;
+ gesture={id:e.pointerId,defer,x0:e.clientX,y0:e.clientY,moved:false,selectionGesture};
  canvas.setPointerCapture(e.pointerId);
  // Let the browser claim vertical scrolling before committing a flight scrub.
- if(!defer)pointer(e);
+ // Selectable diagrams wait for movement so a tap selects without scrubbing.
+ if(!defer&&!selectionGesture)pointer(e);
 };
 canvas.onpointermove=e=>{
  if(gesture?.id!==e.pointerId)return;
@@ -207,17 +233,35 @@ canvas.onpointermove=e=>{
    if(dx<6||dx<=dy)return;
    gesture.defer=false;
  }
+ if(gesture.selectionGesture&&!gesture.moved){
+   const dx=Math.abs(e.clientX-gesture.x0),dy=Math.abs(e.clientY-gesture.y0);
+   if(Math.hypot(dx,dy)<6)return;
+   gesture.moved=true;
+ }
  pointer(e);
 };
 canvas.onpointerup=e=>{
  if(gesture?.id!==e.pointerId)return;
- if(gesture.defer&&Math.abs(e.clientY-gesture.y0)<6)pointer(e);
- if(gesture.changed)announce('Graph adjusted');
+ const current=gesture;
  gesture=null;
+ if(current.selectionGesture&&!current.moved){
+   if(e.shiftKey)markCurrentPoint();
+   else{
+     const {s,t}=controls(scene,state);
+     const id=scene.selectionAt?.(g,s,t,e.offsetX,e.offsetY);
+     if(id)selectComponent(id);
+   }
+   return;
+ }
+ if(current.defer&&Math.abs(e.clientY-current.y0)<6)pointer(e);
+ if(current.changed)announce('Graph adjusted');
 };
 canvas.onlostpointercapture=canvas.onpointercancel=e=>{
  if(gesture?.id===e.pointerId)gesture=null;
 };
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&activeSelection&&!dialog.open){e.preventDefault();clearSelection();}
+});
 new ResizeObserver(()=>{g.fit();draw()}).observe(canvas);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&frame){stop();draw();publish("hidden")}});
 function setUpParams(){
@@ -270,6 +314,224 @@ function checkPanels(checks){
     details.append(list);wrap.append(details);
   }
   return wrap;
+}
+function updateSelectionUI(s,t){
+ const status=$('#selection-status');
+ const info=activeSelection&&activeSelection.lessonId===scene.id?selectionInfo(scene.id,activeSelection.id,s,t):null;
+ const text=info?formatSelection(info):'Nothing selected';
+ if(status&&status.textContent!==text)status.textContent=text;
+ document.querySelectorAll('.selection-bar .select-object').forEach(btn=>{
+   const sel=!!(activeSelection&&activeSelection.lessonId===scene.id&&activeSelection.id===btn.dataset.objectId);
+   if(btn.getAttribute('aria-pressed')!==String(sel))btn.setAttribute('aria-pressed',String(sel));
+ });
+}
+function selectComponent(id){
+ if(!lessonSelectables(scene.id).includes(id))return;
+ if(activeSelection&&activeSelection.lessonId===scene.id&&activeSelection.id===id){
+   $('#summary').textContent='Selected '+formatSelection(selectionInfo(scene.id,id,state,state.t));
+   return;
+ }
+ interrupt();
+ activeSelection={id,lessonId:scene.id,revision};
+ publish('select');
+ const info=selectionInfo(scene.id,id,state,state.t);
+ $('#summary').textContent='Selected '+formatSelection(info);
+ draw();
+}
+function clearSelection(){
+ if(!activeSelection)return;
+ interrupt();
+ activeSelection=null;
+ publish('clear-selection');
+ draw();
+ $('#summary').textContent='Selection cleared';
+}
+function markParamsDiffer(s){
+ if(!markedPoint)return true;
+ return Object.keys(scene.params).some(k=>String(markedPoint.params[k])!==String(s[k]));
+}
+function drawMarkedPoint(g,s,t){
+ if(!markedPoint)return;
+ const differs=markParamsDiffer(s);const color=differs?'#b6a2ff':'#ffc477';const {w,h}=g;
+ if(scene.id==='control'){
+   const [l,r]=w<460?[45,w-29]:[68,w-54],top=h*.51,bottom=h-30;
+   const X=l+(r-l)*Math.min(1,Math.max(0,markedPoint.x/8));
+   const Y=bottom-(bottom-top)*markedPoint.y/2;
+   g.line(X,top,X,bottom,color,1.5,[5,4]);g.dot(X,Y,5,color);
+   g.text('Mark '+Number(markedPoint.x.toFixed(2))+' s',X,top-8,color,11,'center',600);
+ }else if(scene.id==='vibration'){
+   const [l,r]=w<460?[45,w-29]:[68,w-54],top=h*.51,bottom=h-30;
+   const probe=engineeringResponse(s,0);
+   const capacity=Math.ceil(engineeringResponse(s,probe.peak/2.5).magnification*1.1);
+   const u=markedPoint.x/(2.5*s.natural);
+   if(u>=0&&u<=1){
+     const X=l+(r-l)*u,Y=bottom-(bottom-top)*markedPoint.y/capacity;
+     g.line(X,top,X,bottom,color,1.5,[5,4]);g.dot(X,Y,5,color);
+     g.text('Mark '+Number(markedPoint.x.toFixed(2))+' Hz',X,top-8,color,11,'center',600);
+   }
+ }else{
+   const X=40+(w-80)*markedPoint.t;
+   g.line(X,40,X,h-30,color,1.5,[5,4]);g.dot(X,Math.max(60,h*.5),5,color);
+   g.text('Mark '+Math.round(markedPoint.t*100)+'%',X,44,color,11,'center',600);
+ }
+}
+function markCurrentPoint(){
+ const {s,t}=controls(scene,state);
+ let label='Frame',x=t,y=0,xUnit='progress',yUnit='',valueText=Math.round(t*100)+'%';
+ if(scene.id==='control'){
+   const val=engineeringFeedback(s,t);
+   label='Output';x=8*t;y=val.value;xUnit='s';yUnit='';valueText=val.value.toFixed(4);
+ }else if(scene.id==='vibration'){
+   const val=engineeringResponse(s,t);
+   label='Magnification';x=val.frequency;y=val.magnification;xUnit='Hz';yUnit='×';valueText=val.magnification.toFixed(4);
+ }
+ const params={};for(const k of Object.keys(scene.params))params[k]=state[k];
+ markedPoint={lessonId:scene.id,params,t,label,x,y,xUnit,yUnit,valueText,values:{...state},createdRevision:revision};
+ markSignature='';
+ publish('mark');
+ draw();
+ $('#summary').textContent='Point marked';
+}
+function applyMarkedRestore(){
+ if(!markedPoint)return;
+ interrupt();
+ const patch={...markedPoint.params,t:markedPoint.t};
+ let next;
+ try{next=apply(scene,state,patch);}catch{next={...state,...patch};}
+ state=limitClamp(scene,next);
+ const box=$('#mark-confirm');if(box){box.hidden=true;box.replaceChildren();}
+ markSignature='';
+ publish('restore-mark');
+ draw();
+ $('#summary').textContent='Returned to marked point';
+}
+function returnToMark(){
+ if(!markedPoint||markedPoint.lessonId!==scene.id)return;
+ const {s}=controls(scene,state);
+ if(markParamsDiffer(s)){
+   const box=$('#mark-confirm');if(!box)return;
+   box.hidden=false;box.replaceChildren();
+   const diffs=Object.keys(scene.params).filter(k=>String(markedPoint.params[k])!==String(s[k]))
+     .map(k=>`${scene.params[k][0]}: marked ${markedPoint.params[k]}${scene.params[k][5]?' '+scene.params[k][5]:''}, current ${s[k]}${scene.params[k][5]?' '+scene.params[k][5]:''}`);
+   box.append(create('p','Marked context differs — '+diffs.join('; ')+'. Restore the marked parameter values and pause at the marked moment?'));
+   const restore=create('button','Restore marked values','restore-mark');restore.type='button';restore.onclick=applyMarkedRestore;
+   const cancel=create('button','Cancel','cancel-restore');cancel.type='button';
+   cancel.onclick=()=>{box.hidden=true;box.replaceChildren();publish('cancel-restore');$('#summary').textContent='Restoration cancelled; newer values kept';};
+   box.append(restore,cancel);
+   const status=$('#marker-status');if(status)status.textContent='Return requires explicit restoration; choose Restore or Cancel.';
+   return;
+ }
+ applyMarkedRestore();
+}
+function removeMarkedPoint(){
+ if(!markedPoint)return;
+ markedPoint=null;markSignature='';
+ const box=$('#mark-confirm');if(box){box.hidden=true;box.replaceChildren();}
+ publish('remove-mark');
+ draw();
+ $('#summary').textContent='Marker removed';
+}
+function updateMarkerUI(s,t){
+ const status=$('#marker-status');
+ const markBtn=$('#mark-point'),remove=$('#remove-mark');
+ if(markBtn)markBtn.textContent=markedPoint&&markedPoint.lessonId===scene.id?'Return to mark':'Mark graph point';
+ if(remove)remove.hidden=!markedPoint||markedPoint.lessonId!==scene.id;
+ if(!status)return;
+ if(!markedPoint||markedPoint.lessonId!==scene.id){
+   if(markSignature!=='none'){markSignature='none';status.textContent='No marker set.';}
+   return;
+ }
+ const differs=markParamsDiffer(s);
+ const sig=JSON.stringify([markedPoint.params,markedPoint.x,markedPoint.y,markedPoint.t,differs]);
+ if(sig===markSignature)return;markSignature=sig;
+ const paramText=Object.entries(markedPoint.params).map(([k,v])=>`${scene.params[k]?.[0]||k} = ${v}${scene.params[k]?.[5]?' '+scene.params[k][5]:''}`).join(', ');
+ status.textContent=`Marked ${markedPoint.label} ${markedPoint.valueText}${markedPoint.yUnit?' '+markedPoint.yUnit:''} at ${markedPoint.x} ${markedPoint.xUnit}${paramText?' · '+paramText:''}${differs?' · context differs from current parameters; Restore requires confirmation.':''}`;
+}
+function pinBaseline(){
+ if(!['control','vibration'].includes(scene.id))return;
+ pinnedBaseline=createBaseline(scene.id,state);
+ compareSignature='';
+ publish('pin');
+ draw();
+ $('#summary').textContent='Baseline pinned · '+baselineSummary(pinnedBaseline);
+}
+function unpinBaseline(){
+ if(!pinnedBaseline)return;
+ interrupt();
+ pinnedBaseline=null;compareSignature='';
+ publish('unpin');
+ draw();
+ updateCompareUI(controls(scene,state).s,controls(scene,state).t);
+ $('#summary').textContent='Baseline unpinned';
+}
+function updateCompareUI(s,t){
+ if(!$('#compare-panel'))return;
+ const pin=$('#pin-baseline'),unpin=$('#unpin-baseline');
+ if(pin)pin.textContent=pinnedBaseline?'Replace pinned baseline':'Pin baseline';
+ if(unpin)unpin.hidden=!pinnedBaseline;
+ const cap=$('#compare-caption'),wrap=$('#compare-table-wrap');
+ if(!pinnedBaseline){
+   if(compareSignature!=='none'){compareSignature='none';if(cap)cap.textContent='No baseline pinned.';if(wrap)wrap.replaceChildren();}
+   return;
+ }
+ const readout=compareReadout(scene.id,state,pinnedBaseline,t);
+ if(!readout)return;
+ const rows=formatReadoutRows(readout);
+ const sig=JSON.stringify([readout.input,rows,readout.unavailable,pinnedBaseline.label]);
+ if(sig===compareSignature)return;compareSignature=sig;
+ if(cap)cap.textContent=`${readout.baseline}. ${readout.input.label}: ${readout.input.value} ${readout.input.unit}. ${readout.equation}`;
+ if(!wrap)return;
+ const table=document.createElement('table');table.className='compare-table';table.setAttribute('aria-label','Pinned baseline comparison');
+ const thead=document.createElement('thead'),hr=document.createElement('tr');
+ for(const h of ['Quantity','Pinned','Live','Live − pinned']){const th=document.createElement('th');th.scope='col';th.textContent=h;hr.append(th);}
+ thead.append(hr);table.append(thead);
+ const tbody=document.createElement('tbody');
+ for(const row of rows){
+   const tr=document.createElement('tr');
+   for(const val of [row.label,row.referenceText,row.liveText,row.differenceText]){const td=document.createElement('td');td.textContent=val;tr.append(td);}
+   tbody.append(tr);
+ }
+ table.append(tbody);wrap.replaceChildren(table);
+ if(readout.unavailable){const note=create('p',readout.unavailable,'compare-note');wrap.append(note);}
+}
+function setupLessonTools(){
+ const deck=document.querySelector('.deck');
+ let tools=$('#lesson-tools');
+ if(!tools){tools=create('div','','lesson-tools');tools.id='lesson-tools';deck.append(tools);}
+ tools.replaceChildren();compareSignature='';markSignature='';selectionSignature='';
+ if(['control','vibration'].includes(scene.id)){
+   const bar=create('div','','compare-bar');
+   const pin=create('button',pinnedBaseline?'Replace pinned baseline':'Pin baseline','pin-baseline');pin.id='pin-baseline';pin.type='button';pin.onclick=pinBaseline;
+   const unpin=create('button','Unpin baseline','unpin-baseline');unpin.id='unpin-baseline';unpin.type='button';unpin.hidden=!pinnedBaseline;unpin.onclick=unpinBaseline;
+   bar.append(pin,unpin);tools.append(bar);
+   const panel=create('div','','compare-panel');panel.id='compare-panel';
+   const cap=create('p','No baseline pinned.','compare-caption');cap.id='compare-caption';cap.setAttribute('role','status');
+   const wrap=create('div','','compare-table-wrap');wrap.id='compare-table-wrap';
+   panel.append(cap,wrap);tools.append(panel);
+ }
+ if(['control','vibration','flight','derivative'].includes(scene.id)){
+   const bar=create('div','','marker-bar');
+   const mark=create('button',markedPoint&&markedPoint.lessonId===scene.id?'Return to mark':'Mark graph point','mark-point');mark.id='mark-point';mark.type='button';
+   mark.onclick=()=>{if(markedPoint&&markedPoint.lessonId===scene.id)returnToMark();else markCurrentPoint();};
+   const remove=create('button','Remove marker','remove-mark');remove.id='remove-mark';remove.type='button';remove.hidden=!markedPoint||markedPoint.lessonId!==scene.id;remove.onclick=removeMarkedPoint;
+   bar.append(mark,remove);tools.append(bar);
+   const status=create('p','No marker set.','marker-status');status.id='marker-status';status.setAttribute('role','status');status.setAttribute('aria-live','polite');
+   const confirm=create('div','','mark-confirm');confirm.id='mark-confirm';confirm.hidden=true;
+   tools.append(status,confirm);
+ }
+ if(lessonSelectables(scene.id).length){
+   const bar=create('div','','selection-bar');bar.setAttribute('role','group');bar.setAttribute('aria-label','Selectable diagram components');
+   for(const id of lessonSelectables(scene.id)){
+     const info=selectionInfo(scene.id,id,state,state.t);
+     const btn=create('button','Select '+info.label,'select-object');btn.type='button';btn.dataset.objectId=id;
+     btn.setAttribute('aria-pressed',String(!!(activeSelection&&activeSelection.lessonId===scene.id&&activeSelection.id===id)));
+     btn.onclick=()=>selectComponent(id);bar.append(btn);
+   }
+   const clear=create('button','Clear selection','clear-selection');clear.type='button';clear.onclick=clearSelection;
+   bar.append(clear);tools.append(bar);
+   const status=create('p','Nothing selected','selection-status');status.id='selection-status';status.setAttribute('role','status');status.setAttribute('aria-live','polite');
+   tools.append(status);
+ }
 }
 function tab(quiz){
  $('#exercise').hidden=!quiz;$('#chat').hidden=quiz;
@@ -504,7 +766,10 @@ function practice(){
 function configure(lesson,snapshot){
  composedFrame=null;
  const switching=scene&&scene!==lesson;
- if(switching){activeAttempt=null;pendingClarify=null;}
+ if(switching){
+   activeAttempt=null;pendingClarify=null;activeSelection=null;pinnedBaseline=null;markedPoint=null;
+   syncedFlight=false;syncedReadoutRemove();
+ }
  previous=switching?null:state&&{...state};
  scene=lesson;state=snapshot;gesture=null;
  canvas.classList.toggle('horizontal-scrub',scene.id==='flight');
@@ -517,7 +782,7 @@ function configure(lesson,snapshot){
  $('#progress').textContent=scene.progress;
  time.setAttribute('aria-label',scene.progress);
  canvas.setAttribute('aria-label',scene.title+'. '+scene.intro+' Use arrow keys to step or Space to play.');
- setUpParams();practice();tab(false);
+ setUpParams();practice();setupLessonTools();tab(false);
  const prompts=scene.questions.map(q=>{
    const btn=create('button',typeof q==='function'?'':q);
    btn.onclick=()=>ask(btn.textContent);return btn;
@@ -528,6 +793,7 @@ function configure(lesson,snapshot){
 function load(lesson,event='open'){
  discardUndo();interrupt();pairs=[];thread.replaceChildren();input.value='';$('#speed').value='1';
  activeAttempt=null;pendingClarify=null;practiceHintStage=0;composedFrame=null;syncedFlight=false;
+ activeSelection=null;pinnedBaseline=null;markedPoint=null;compareSignature='';markSignature='';selectionSignature='';
  syncedReadoutRemove();
  configure(lesson,defaults(lesson));bubble(lesson.intro);publish(event);previous={...state};$('#summary').textContent='';
  window.scrollTo(0,0);
@@ -610,6 +876,10 @@ async function ask(question){
  try{
    const payload={question,id:scene.id,state,history:pairs.slice(-3),revision:token,frame:current};
    const outgoing=attachAttemptToPayload(payload,activeAttempt,{assessment:false});
+   if(activeSelection&&activeSelection.lessonId===scene.id)
+     outgoing.selection={id:activeSelection.id,lessonId:activeSelection.lessonId,revision:token};
+   if(pinnedBaseline)
+     outgoing.baseline={lessonId:pinnedBaseline.lessonId,params:{...pinnedBaseline.params}};
    if(composedFrame){
      const node=composedFrame.plan.nodes[0];
      outgoing.composedContext={model:node.model,params:node.params};

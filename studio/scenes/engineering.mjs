@@ -2,6 +2,7 @@
 import {poseAt,rockerRate,geometricLimit,rockerRateCurve,FOURBAR_DEFAULTS} from '../fourbar.mjs';
 import {fittedViewport,renderPrimitives,describePrimitives} from '../primitives.mjs';
 import {MODEL_REGISTRY} from '../adapters.mjs';
+import {selectionInfo as resolveSelectionInfo} from '../selection.mjs';
 const group='Engineering'
 const fmt=(v,n=3)=>Number(v.toFixed(n)).toString()
 const clamp=v=>Math.max(0,Math.min(1,v))
@@ -155,6 +156,22 @@ const vibration={
     const a=response(s,t)
     return {'Drive':fmt(a.frequency,2)+' Hz','Magnification':fmt(a.magnification)+'×','Phase lag':fmt(a.phase,1)+'°'}
   },
+  compareCurve(g,s,baseParams){
+    const {w,h}=g,[l,r]=edges(w),top=h*.51,bottom=h-30;
+    const probe=response(s,0);
+    const capacity=Math.ceil(response(s,probe.peak/2.5).magnification*1.1);
+    const X=u=>l+(r-l)*u,Y=v=>bottom-(bottom-top)*v/capacity;
+    const segments=[];let current=[];
+    for(let i=0;i<=80;i++){
+      const u=i/80;
+      const freq=2.5*s.natural*u;
+      const tBase=freq/(2.5*baseParams.natural);
+      if(tBase<0||tBase>1){if(current.length>=2)segments.push(current);current=[];continue;}
+      current.push([X(u),Y(response(baseParams,tBase).magnification)]);
+    }
+    if(current.length>=2)segments.push(current);
+    return segments;
+  },
   draw(g,s,t){
     const {w,h,text,line,path,rect,mint,dim,gold,violet}=g
     const a=response(s,t),capacity=Math.ceil(response(s,a.peak/2.5).magnification*1.1)
@@ -276,6 +293,30 @@ const control={
   questions:['Which gain gives critical damping?','Why is the error sometimes negative?'],
   params:{gain:['Loop gain',.25,16,.25,5,'']},
   start:.18,steps:80,duration:10,progress:'Step response',drag:scrub,
+  selectionInfo(s,t,id){return resolveSelectionInfo('control',id,s,t)},
+  selectionAt(g,s,t,px,py){
+    const {w,h}=g,y=h*.18,L=w*.18,R=w*.81,C=w*.51,half=Math.min(w*.18,108);
+    const hits=[];
+    if(px>=C-half&&px<=C+half&&py>=y-26&&py<=y+26)hits.push({id:'gain',d:Math.hypot(px-C,py-y)});
+    const ex=(L+C-half)/2;
+    if(px>=L+13&&px<=C-half&&py>=y-25&&py<=y+6)hits.push({id:'error',d:Math.abs(px-ex)+Math.abs(py-(y-10))});
+    if((px>=w*.834-58&&px<=w*.834+18&&py>=y-32&&py<=y-4)||Math.hypot(px-R,py-y)<=18)
+      hits.push({id:'output',d:Math.min(Math.hypot(px-w*.834,py-(y-18)),Math.hypot(px-R,py-y))});
+    hits.sort((a,b)=>a.d-b.d);
+    return hits[0]?.id??null;
+  },
+  selectionBounds(g,s,t,id){
+    const {w,h}=g,y=h*.18,L=w*.18,R=w*.81,C=w*.51,half=Math.min(w*.18,108);
+    if(id==='gain')return {x:C-half,y:y-26,w:half*2,h:52};
+    if(id==='error'){const ex=(L+C-half)/2;return {x:ex-52,y:y-27,w:104,h:38};}
+    if(id==='output')return {x:w*.834-54,y:y-34,w:80,h:46};
+    return null;
+  },
+  compareCurve(g,s,baseParams){
+    const {w,h}=g,[l,r]=edges(w),top=h*.51,bottom=h-30;
+    const X=u=>l+(r-l)*u,Y=v=>bottom-(bottom-top)*v/2;
+    return [Array.from({length:81},(_,i)=>{const u=i/80;return [X(u),Y(feedback(baseParams,u).value)]})] ;
+  },
   metrics(s,t){
     const a=feedback(s,t)
     return {'Output':fmt(a.value,4),'Error':fmt(a.error,4),'Overshoot':fmt(a.overshoot,2)+'%'}

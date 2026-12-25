@@ -1,4 +1,5 @@
 // Models and renderers share a normalized timeline. No wall clock is read here.
+import {selectionInfo as resolveSelectionInfo} from '../selection.mjs';
 const pi=Math.PI, tau=2*pi, clamp=(v,l=0,h=1)=>Math.min(h,Math.max(l,v));
 const fmt=n=>Math.abs(n)<1e-12?'0':Math.abs(n)<.001?n.toExponential(1):String(+n.toFixed(3));
 const samples=(n,point)=>Array.from({length:n+1},(_,i)=>point(i/n));
@@ -84,6 +85,24 @@ const derivative={
  questions:['Why move B closer?','Does |x| have a slope at zero?'],
  params:{curve:['Curve',Object.keys(curves),'square'],x:['Point A',-3,3,.01,.5,''],h:['Initial gap',-3,3,.01,1.5,''],tangent:['Tangent',['show','hide'],'show'],zoom:['Zoom',.5,4,.25,1,'×']},
  start:0,steps:30,duration:9,progress:'Approach A',
+ selectionInfo(s,t,id){return resolveSelectionInfo('derivative',id,s,t)},
+ selectionAt(g,s,t,px,py){
+   const {X,Y,x,h,a,b}=slopeView(g,s,t);
+   const A=[X(x),Y(a)],B=[X(x+h),Y(b)];
+   const dA=Math.hypot(px-A[0],py-A[1]),dB=Math.hypot(px-B[0],py-B[1]);
+   const hits=[];
+   if(dA<=20)hits.push({id:'point-a',d:dA});
+   if(h&&dB<=20)hits.push({id:'point-b',d:dB});
+   hits.sort((a,b)=>a.d-b.d);
+   return hits[0]?.id??null;
+ },
+ selectionBounds(g,s,t,id){
+   const {X,Y,x,h,a,b}=slopeView(g,s,t);
+   const A=[X(x),Y(a)],B=[X(x+h),Y(b)];
+   if(id==='point-a')return {x:A[0]-15,y:A[1]-15,w:30,h:30};
+   if(id==='point-b'&&h)return {x:B[0]-15,y:B[1]-15,w:30,h:30};
+   return null;
+ },
  metrics(s,t){
    const {h,m,tangent}=slope(s,t);
    return {'Gap h':fmt(h),Secant:m===null?'Undefined':fmt(m),Tangent:tangent===null?'No derivative':fmt(tangent)};

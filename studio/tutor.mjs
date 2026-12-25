@@ -12,8 +12,10 @@ import {validActiveAttempt,shouldAttachAttempt,formatActiveAttempt} from './acti
 import {isHintRequest,requestedHintStage,guardHintDraft,hintLadders} from './hints.mjs';
 import {planCompositionRequest} from './planner.mjs';
 import {MODEL_REGISTRY,validateModelParams} from './adapters.mjs';
+import {validateSelection,parseSelectionQuestion,selectionInfo,formatSelection} from './selection.mjs';
+import {parseCompareCommand} from './compare.mjs';
 import {observe} from './observations.mjs';
-import { action,apply,record,schema } from './core.mjs';
+import { action,apply,record,schema,defaults } from './core.mjs';
 import { lessons,lookup } from './catalog.mjs';
 
 import {context} from './harness.mjs';
@@ -78,8 +80,26 @@ export function requestData(data){
     try{params=validateModelParams(c.model,c.params??{});}catch{throw Error('Invalid composition context');}
     composedContext={model:c.model,params};
   }
+  let selection=null;
+  if(data.selection!==undefined&&data.selection!==null){
+    const checked=validateSelection(data.selection,scene.id,undefined,{allowStale:true});
+    if(!checked.ok)throw Error('Invalid selection');
+    selection=checked.selection;
+  }
+  let baseline=null;
+  if(data.baseline!==undefined&&data.baseline!==null){
+    const b=data.baseline;
+    if(!record(b)||!['control','vibration'].includes(b.lessonId)||b.lessonId!==scene.id||!record(b.params))
+      throw Error('Invalid baseline');
+    let normalized;
+    try{
+      const target=lookup(b.lessonId);
+      normalized=apply(target,defaults(target),b.params);
+    }catch{throw Error('Invalid baseline');}
+    baseline={lessonId:b.lessonId,params:Object.fromEntries(Object.entries(normalized).filter(([k])=>k!=='t'))};
+  }
   const result={id:scene.id,state,question:data.question,revision:data.revision,history};
-  return {...result,playback:context(data.frame,result),clarification,attempt,composedContext};
+  return {...result,playback:context(data.frame,result),clarification,attempt,composedContext,selection,baseline};
 }
 function resolve(data,plan){
   const speed=data.playback?.speed??1;
@@ -175,7 +195,31 @@ export async function teach(data,complete,confirm){
       ...(composition.missing?{missing:composition.missing}:{})};
   }
   let plan,command=null;
-  const query={active:id,question,currentValues:state,playback:data.playback,lastTurn:history.at(-1)};
+  const localPlan=async(localCommand,reply)=>{
+    let built;
+    try{built=resolve(data,localCommand);}
+    catch{
+      return {revision,mode:'clarify',command:null,
+        reply:'That value is outside the supported bounds or increments. The scene was not changed.',evidence:'',checks:[]};
+    }
+    const displayed=built&&confirm?await confirm(built):null;
+    return {revision,mode:localCommand.mode==='transport'?'simulate':localCommand.mode,command:built,reply,
+      evidence:'',checks:[],displayed:!!displayed};
+  };
+  const comparison=parseCompareCommand(question,{lessonId:id,state,t:state.t,baseline:data.baseline,selection:data.selection});
+  if(comparison){
+    if(comparison.status==='plan')return await localPlan(comparison.plan,comparison.reply);
+    return {revision,mode:comparison.status==='answer'?'answer':'clarify',command:null,reply:comparison.reply,evidence:'',checks:[]};
+  }
+  const selectedCommand=parseSelectionQuestion(question,{lessonId:id,state,t:state.t,selection:data.selection,revision});
+  if(selectedCommand){
+    if(selectedCommand.status==='plan')return await localPlan(selectedCommand.plan,selectedCommand.reply);
+    return {revision,mode:selectedCommand.status==='inspect'?'inspect':'clarify',command:null,
+      reply:selectedCommand.reply,evidence:'',checks:[]};
+  }
+  const query={active:id,question,currentValues:state,playback:data.playback,lastTurn:history.at(-1),
+    ...(data.selection?{selected:formatSelection(selectionInfo(id,data.selection.id,state,state.t))}:{}),
+    ...(data.baseline?{baseline:data.baseline}:{})};
   const mathPlot=/\b(point [ab]|secant|tangent|gap|derivative)\b/i.test(question)&&/\b(sin|cos|sine|cosine|square|cube|parabola)\b/i.test(question);
   const instructions=mathPlot?guide+' The student is referring to the derivative graph with named points, even if another lesson is currently active. Use its field names from the catalog.':guide;
 
@@ -263,6 +307,8 @@ You are checking a draft before a student sees it. Speak to the original student
   const displayed=command&&confirm?await confirm(command):null;
   const input={question,history,task:modes[mode]};
   if(data.attempt&&shouldAttachAttempt(question))input.activeAttempt=formatActiveAttempt(data.attempt);
+  if(data.selection){const info=selectionInfo(id,data.selection.id,state,state.t);input.selection={...info,description:formatSelection(info)};}
+  if(data.baseline)input.baseline=data.baseline;
   if(mode==='inspect'||command){
     const snapshot=displayed||command||{id,state};
     const scene=lookup(snapshot.id);

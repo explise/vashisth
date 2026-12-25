@@ -91,6 +91,20 @@ dialog::backdrop{background:var(--scrim)}
 #list h3{color:var(--dim);margin:12px 0 8px;font-size:14px;font-weight:500}
 #list button{display:flex;width:100%;justify-content:start;font-size:16px;padding:8px;text-align:left}
 #list button[aria-current=true]{background:var(--raised);color:var(--mint)}
+.lesson-tools{margin-top:12px;font-size:13px;display:flex;flex-direction:column;gap:8px}
+.lesson-tools:empty{display:none}
+.compare-bar,.marker-bar,.selection-bar,.derivative-controls,.hint-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lesson-tools button{border:1px solid var(--line);background:var(--inset);font-size:13px;min-height:34px;padding:6px 10px}
+.lesson-tools button:hover{border-color:var(--mint)}
+.pin-baseline,.pin-baseline:hover{border-color:var(--gold)!important}
+.compare-caption,.marker-status,.selection-status{color:var(--dim);margin:0;min-height:1.2em}
+.compare-table{border-collapse:collapse;width:100%;margin-top:6px;font-variant-numeric:tabular-nums}
+.compare-table th,.compare-table td{border:1px solid var(--line);padding:4px 6px;text-align:right;font-size:12px}
+.compare-table th:first-child,.compare-table td:first-child{text-align:left}
+.compare-table th{color:var(--dim);font-weight:500}
+.mark-confirm{border-left:2px solid var(--gold);padding-left:10px}
+.mark-confirm p{margin:0 0 6px;color:var(--gold)}
+.select-object[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
 .synced-readout{font-size:13px;color:var(--gold);padding:8px 2.6vw 0;margin:0}
 #list svg{flex:none;color:var(--mint)}
 body.focus main{grid-template-columns:1fr}

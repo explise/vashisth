@@ -3,7 +3,7 @@ import {apply,record} from './core.mjs';
 import {rates} from './playback.mjs';
 import {observe} from './observations.mjs';
 
-const events=new Set(['open','play','pause','speed','seek','previous','next','edit','drag','typing','ask','reset','ended','hidden','tick','applied','stop','practice','library','restart','undo']);
+const events=new Set(['open','play','pause','speed','seek','previous','next','edit','drag','typing','ask','reset','ended','hidden','tick','applied','stop','practice','library','restart','undo','select','clear-selection','pin','unpin','mark','restore-mark','remove-mark','return-mark','cancel-restore']);
 const clients=new Map();
 export function frame(input){
   const scene=lookup(input?.id);

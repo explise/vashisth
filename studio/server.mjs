@@ -9,7 +9,7 @@ const session=randomUUID();
 const host='127.0.0.1';
 const files=new Set(['summary.mjs','transfer.mjs','transfer.css','playback.mjs','index.html','style.css','app.mjs','drawing.mjs','catalog.mjs','core.mjs','practice.mjs',
  'capacitor-tutor.mjs','hints.mjs','reasoning-check.mjs','active-attempt.mjs','practice-store.mjs','derivative-bank.mjs','evidence.mjs','recommend.mjs','concepts.mjs',
- 'sceneplan.mjs','composed.mjs','adapters.mjs','primitives.mjs','fourbar.mjs','synced.mjs',
+ 'sceneplan.mjs','composed.mjs','adapters.mjs','primitives.mjs','fourbar.mjs','synced.mjs','selection.mjs','compare.mjs',
  ...['math','engineering','physics','science','computing'].map(f=>'scenes/'+f+'.mjs'),
  ...['search','circle','flight'].map(f=>'lab/models/'+f+'.mjs')]);
 const headers={'Cache-Control':'no-store','Content-Security-Policy':"default-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'",'X-Content-Type-Options':'nosniff'};
