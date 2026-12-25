@@ -137,6 +137,8 @@ with sync_playwright() as p:
         page.context.route('**/ask', lambda route: route.abort())
         page.goto(URL + '#flight')
         expect(page.locator('h1')).to_have_text('Projectile motion')
+        if page.locator('.prediction-exit').count(): page.locator('.prediction-exit').click()
+        expect(page.locator('canvas')).to_be_visible()
         if height == 320:
             touch(page)
         else:

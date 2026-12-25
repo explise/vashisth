@@ -89,6 +89,8 @@ with sync_playwright() as p:
     page=browser.new_page(viewport={'width':1360,'height':820})
     errors=[];page.on('pageerror',lambda e: errors.append(str(e)))
     page.goto(URL+'#flight');get=page.locator
+    if get('.prediction-exit').count(): get('.prediction-exit').click()
+    expect(get('canvas')).to_be_visible()
     get('#reset').click()
     get('textarea').fill('double the speed');get('textarea').press('Enter')
     expect(get('#thread article').last).to_contain_text('launch speed')

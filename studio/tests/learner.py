@@ -25,6 +25,8 @@ def check(page):
 
     page.goto(url+'#flight')
     expect(get('h1')).to_have_text('Projectile motion')
+    if get('.prediction-exit').count(): get('.prediction-exit').click()
+    expect(get('canvas')).to_be_visible()
     get('#speed').select_option('0.5')
     get('[aria-label="Angle"]').press('ArrowRight')
     get('canvas').press('ArrowRight')

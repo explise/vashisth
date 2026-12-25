@@ -10,6 +10,7 @@ with sync_playwright() as p:
     get=page.locator
     # Same schema module gives identical decisions in browser and Node.
     page.goto(URL+'#flight')
+    if get('.prediction-exit').count(): get('.prediction-exit').click()
     decisions=page.evaluate("""async () => {
       const m=await import('/sceneplan.mjs');
       const plan={version:1,id:'circle-demo',title:'Circle sine trace',

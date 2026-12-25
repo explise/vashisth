@@ -57,6 +57,8 @@ export function detectAmbiguity(question,lessonId,state){
 
 export function parseExplicitSpeed(question,lessonId,state){
   const text=String(question??'').trim();
+  // Speculative or conditional questions never mutate the lesson.
+  if(/what\s+if|\bif\b|\bwere\b|\bwould\b|\bsuppose\b|\bagar\b|hypothetical|क्या\s+होता|यदि|अगर|kya\s+hoga/i.test(text))return null;
   // "play at 2×", "play at half speed", "set playback to 0.5x".
   // A compound request such as "pause at half speed" stays with the planner.
   const startsPlayback=/^(?:please\s+)?(?:play|run|set\s+(?:the\s+)?playback(?:\s+(?:speed|rate))?|playback(?:\s+(?:speed|rate))?)\b/i.test(text);

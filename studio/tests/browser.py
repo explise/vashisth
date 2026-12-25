@@ -20,6 +20,9 @@ with sync_playwright() as p:
             get('#browse').click()
             page.get_by_role('button',name=name,exact=True).click()
             expect(get('h1')).to_have_text(name)
+            if name=='Projectile motion' and get('.prediction-exit').count():
+                get('.prediction-exit').click()
+                expect(get('canvas')).to_be_visible()
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
             assert get('#stats b').count()==3
             get('canvas').press('ArrowRight')

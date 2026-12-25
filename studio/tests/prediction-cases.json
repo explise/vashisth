@@ -1,0 +1,303 @@
+{
+  "languages": [
+    "en",
+    "hi",
+    "hinglish"
+  ],
+  "widths": [
+    375,
+    1360
+  ],
+  "toleranceM": 0.01,
+  "command": "python3 studio/tests/prediction.py",
+  "cases": [
+    {
+      "set": "A",
+      "item1": "a",
+      "item2": "a",
+      "expectedCorrect": 0,
+      "independentRanges": {
+        "item1": [
+          31.235247425850275,
+          31.235247425850275
+        ],
+        "item2": [
+          31.235247425850275,
+          38.31570319208597
+        ]
+      }
+    },
+    {
+      "set": "A",
+      "item1": "a",
+      "item2": "b",
+      "expectedCorrect": 1,
+      "independentRanges": {
+        "item1": [
+          31.235247425850275,
+          31.235247425850275
+        ],
+        "item2": [
+          31.235247425850275,
+          38.31570319208597
+        ]
+      }
+    },
+    {
+      "set": "A",
+      "item1": "a",
+      "item2": "equal",
+      "expectedCorrect": 0,
+      "independentRanges": {
+        "item1": [
+          31.235247425850275,
+          31.235247425850275
+        ],
+        "item2": [
+          31.235247425850275,
+          38.31570319208597
+        ]
+      }
+    },
+    {
+      "set": "A",
+      "item1": "b",
+      "item2": "a",
+      "expectedCorrect": 0,
+      "independentRanges": {
+        "item1": [
+          31.235247425850275,
+          31.235247425850275
+        ],
+        "item2": [
+          31.235247425850275,
+          38.31570319208597
+        ]
+      }
+    },
+    {
+      "set": "A",
+      "item1": "b",
+      "item2": "b",
+      "expectedCorrect": 1,
+      "independentRanges": {
+        "item1": [
+          31.235247425850275,
+          31.235247425850275
+        ],
+        "item2": [
+          31.235247425850275,
+          38.31570319208597
+        ]
+      }
+    },
+    {
+      "set": "A",
+      "item1": "b",
+      "item2": "equal",
+      "expectedCorrect": 0,
+      "independentRanges": {
+        "item1": [
+          31.235247425850275,
+          31.235247425850275
+        ],
+        "item2": [
+          31.235247425850275,
+          38.31570319208597
+        ]
+      }
+    },
+    {
+      "set": "A",
+      "item1": "equal",
+      "item2": "a",
+      "expectedCorrect": 1,
+      "independentRanges": {
+        "item1": [
+          31.235247425850275,
+          31.235247425850275
+        ],
+        "item2": [
+          31.235247425850275,
+          38.31570319208597
+        ]
+      }
+    },
+    {
+      "set": "A",
+      "item1": "equal",
+      "item2": "b",
+      "expectedCorrect": 2,
+      "independentRanges": {
+        "item1": [
+          31.235247425850275,
+          31.235247425850275
+        ],
+        "item2": [
+          31.235247425850275,
+          38.31570319208597
+        ]
+      }
+    },
+    {
+      "set": "A",
+      "item1": "equal",
+      "item2": "equal",
+      "expectedCorrect": 1,
+      "independentRanges": {
+        "item1": [
+          31.235247425850275,
+          31.235247425850275
+        ],
+        "item2": [
+          31.235247425850275,
+          38.31570319208597
+        ]
+      }
+    },
+    {
+      "set": "B",
+      "item1": "a",
+      "item2": "a",
+      "expectedCorrect": 0,
+      "independentRanges": {
+        "item1": [
+          26.20948459476205,
+          26.209484594762053
+        ],
+        "item2": [
+          26.20948459476205,
+          40.15526006165986
+        ]
+      }
+    },
+    {
+      "set": "B",
+      "item1": "a",
+      "item2": "b",
+      "expectedCorrect": 1,
+      "independentRanges": {
+        "item1": [
+          26.20948459476205,
+          26.209484594762053
+        ],
+        "item2": [
+          26.20948459476205,
+          40.15526006165986
+        ]
+      }
+    },
+    {
+      "set": "B",
+      "item1": "a",
+      "item2": "equal",
+      "expectedCorrect": 0,
+      "independentRanges": {
+        "item1": [
+          26.20948459476205,
+          26.209484594762053
+        ],
+        "item2": [
+          26.20948459476205,
+          40.15526006165986
+        ]
+      }
+    },
+    {
+      "set": "B",
+      "item1": "b",
+      "item2": "a",
+      "expectedCorrect": 0,
+      "independentRanges": {
+        "item1": [
+          26.20948459476205,
+          26.209484594762053
+        ],
+        "item2": [
+          26.20948459476205,
+          40.15526006165986
+        ]
+      }
+    },
+    {
+      "set": "B",
+      "item1": "b",
+      "item2": "b",
+      "expectedCorrect": 1,
+      "independentRanges": {
+        "item1": [
+          26.20948459476205,
+          26.209484594762053
+        ],
+        "item2": [
+          26.20948459476205,
+          40.15526006165986
+        ]
+      }
+    },
+    {
+      "set": "B",
+      "item1": "b",
+      "item2": "equal",
+      "expectedCorrect": 0,
+      "independentRanges": {
+        "item1": [
+          26.20948459476205,
+          26.209484594762053
+        ],
+        "item2": [
+          26.20948459476205,
+          40.15526006165986
+        ]
+      }
+    },
+    {
+      "set": "B",
+      "item1": "equal",
+      "item2": "a",
+      "expectedCorrect": 1,
+      "independentRanges": {
+        "item1": [
+          26.20948459476205,
+          26.209484594762053
+        ],
+        "item2": [
+          26.20948459476205,
+          40.15526006165986
+        ]
+      }
+    },
+    {
+      "set": "B",
+      "item1": "equal",
+      "item2": "b",
+      "expectedCorrect": 2,
+      "independentRanges": {
+        "item1": [
+          26.20948459476205,
+          26.209484594762053
+        ],
+        "item2": [
+          26.20948459476205,
+          40.15526006165986
+        ]
+      }
+    },
+    {
+      "set": "B",
+      "item1": "equal",
+      "item2": "equal",
+      "expectedCorrect": 1,
+      "independentRanges": {
+        "item1": [
+          26.20948459476205,
+          26.209484594762053
+        ],
+        "item2": [
+          26.20948459476205,
+          40.15526006165986
+        ]
+      }
+    }
+  ]
+}

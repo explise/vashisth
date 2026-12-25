@@ -20,6 +20,10 @@ import {flightSyncedPlan} from './synced.mjs';
 import {lessonSelectables,selectionInfo,formatSelection} from './selection.mjs';
 import {createBaseline,compareReadout,formatReadoutRows,baselineSummary} from './compare.mjs';
 import {feedback as engineeringFeedback,response as engineeringResponse} from './scenes/engineering.mjs';
+import {createCheckpointStore,restoreCheckpoint} from './checkpoint.mjs';
+import {buildStudySheet} from './study-sheet.mjs';
+import {sceneFileText,previewSceneFile,acceptSceneImport} from './scene-file.mjs';
+import {createPilotPrediction,createPairAssessment,nextAssignedVersion,stringsFor,LANGUAGES} from './prediction.mjs';
 
 const $=q=>document.querySelector(q);
 function create(tag,text,cls=''){
@@ -33,7 +37,11 @@ let scene,state,frame=0,revision=0,pending=null,pairs=[],gesture=null,bindings=[
 let undoButton,previous,activeAttempt=null,pendingClarify=null,practiceHintStage=0,derivativeFieldValue='';
 let composedFrame=null,syncedFlight=false;
 let activeSelection=null,pinnedBaseline=null,markedPoint=null;
-let compareSignature='',markSignature='',selectionSignature='';
+let compareSignature='',markSignature='',selectionSignature='',checkpointPending=null,sceneImportPending=null;
+const checkpointStore=createCheckpointStore();
+let predictionActive=false,pilot=null; // pilot persisted in this tab's sessionStorage
+let activePrediction=null;
+let lessonHiddenState=null;
 const practiceStore=createPracticeStore();
 const derivativeEvidence=createEvidenceLedger();
 const derivativeSolved=[];
@@ -499,6 +507,12 @@ function setupLessonTools(){
  let tools=$('#lesson-tools');
  if(!tools){tools=create('div','','lesson-tools');tools.id='lesson-tools';deck.append(tools);}
  tools.replaceChildren();compareSignature='';markSignature='';selectionSignature='';
+ if(scene.id==='flight'){
+   const rangeBar=create('div','','practice-assessment-bar');
+   const rangeBtn=create('button','Equal vs unequal ranges','open-range-check');rangeBtn.type='button';
+   rangeBtn.onclick=openAssessmentSetup;
+   rangeBar.append(rangeBtn);tools.append(rangeBar);
+ }
  if(['control','vibration'].includes(scene.id)){
    const bar=create('div','','compare-bar');
    const pin=create('button',pinnedBaseline?'Replace pinned baseline':'Pin baseline','pin-baseline');pin.id='pin-baseline';pin.type='button';pin.onclick=pinBaseline;
@@ -532,6 +546,337 @@ function setupLessonTools(){
    const status=create('p','Nothing selected','selection-status');status.id='selection-status';status.setAttribute('role','status');status.setAttribute('aria-live','polite');
    tools.append(status);
  }
+ setupFileTools(tools);
+}
+function checkpointStatus(text){
+ const el=$('#checkpoint-status');if(el)el.textContent=text;
+}
+function saveCheckpointAction(){
+ const result=checkpointStore.save({lessonId:scene.id,state,speed:rate()});
+ checkpointStatus(result.ok?'Checkpoint saved on this device.':'Could not save: '+result.reason);
+}
+function showCheckpointPreview(preview){
+ const box=$('#checkpoint-preview');if(!box)return;
+ box.hidden=false;box.replaceChildren();
+ const summary=Object.entries(preview.params).map(([k,v])=>`${scene.params[k]?.[0]||k} ${v}${scene.params[k]?.[5]?' '+scene.params[k][5]:''}`).join(' · ');
+ box.append(create('p',`Saved ${preview.title}: ${summary} · progress ${Math.round(preview.t*100)}% · playback ${preview.rate}×.`));
+ const confirm=create('button','Confirm restore','confirm-restore');confirm.type='button';
+ confirm.onclick=()=>{
+   const restored=restoreCheckpoint(preview);
+   if(!restored.ok){checkpointStatus(restored.error||restored.reason||'Restore failed.');return;}
+   interrupt();
+   $('#speed').value=String(restored.speed);
+   configure(lookup(restored.lessonId),restored.state);
+   checkpointStatus('Checkpoint restored, paused.');
+   announce('Checkpoint restored. Paused');
+   publish('restore-checkpoint');
+ };
+ const cancel=create('button','Cancel','cancel-restore-checkpoint');cancel.type='button';
+ cancel.onclick=()=>{box.hidden=true;box.replaceChildren();checkpointStatus('Restore cancelled; current work kept.');};
+ box.append(confirm,cancel);
+}
+function restoreCheckpointAction(){
+ const read=checkpointStore.read();
+ if(!read.ok){checkpointStatus(read.error||'No checkpoint available.');return;}
+ showCheckpointPreview(read.preview);
+}
+function deleteCheckpointAction(){
+ const result=checkpointStore.delete();
+ const box=$('#checkpoint-preview');if(box){box.hidden=true;box.replaceChildren();}
+ checkpointStatus(result.deleted?'Checkpoint deleted.':'No checkpoint to delete.');
+}
+function openStudySheet(){
+ const sheet=buildStudySheet(scene,state);
+ if(sheet.blocked){checkpointStatus(sheet.reason);return;}
+ let dlg=$('#sheet-dialog');
+ if(!dlg){
+   dlg=document.createElement('dialog');dlg.id='sheet-dialog';
+   document.body.append(dlg);
+ }
+ dlg.replaceChildren();
+ const heading=document.createElement('h2');heading.textContent='Study sheet preview';
+ const pre=document.createElement('pre');pre.className='study-sheet';pre.textContent=sheet.text;
+ const row=create('div','','dialog-actions');
+ const print=create('button','Print or save as PDF','primary');print.type='button';
+ print.onclick=()=>{if(typeof window.print==='function')window.print();};
+ const cancel=create('button','Cancel','cancel-study-sheet');cancel.type='button';cancel.onclick=()=>dlg.close();
+ row.append(print,cancel);dlg.append(heading,pre,row);
+ dlg.showModal();
+}
+function exportSceneFileAction(){
+ const text=sceneFileText({lessonId:scene.id,state,speed:rate()});
+ const blob=new Blob([text],{type:'application/json'});
+ const url=URL.createObjectURL(blob);
+ const link=document.createElement('a');link.href=url;link.download=scene.id+'.vashisth.json';
+ document.body.append(link);link.click();link.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),0);
+ checkpointStatus('Scene file downloaded locally.');
+}
+function showSceneImportPreview(preview){
+ const box=$('#checkpoint-preview');if(!box)return;
+ box.hidden=false;box.replaceChildren();
+ const summary=Object.entries(preview.params).map(([k,v])=>`${lookup(preview.lessonId)?.params[k]?.[0]||k} ${v}`).join(' · ');
+ box.append(create('p',`Scene file preview · ${preview.title}: ${summary} · progress ${Math.round(preview.t*100)}% · playback ${preview.rate}×. Measurements will be recomputed locally.`));
+ const confirm=create('button','Accept scene file','accept-scene-file');confirm.type='button';
+ confirm.onclick=()=>{
+   const accepted=acceptSceneImport(preview);
+   if(!accepted.ok){checkpointStatus(accepted.error||'Import failed.');return;}
+   interrupt();
+   $('#speed').value=String(accepted.speed);
+   configure(lookup(accepted.lessonId),accepted.state);
+   checkpointStatus('Scene file imported, paused.');
+   announce('Scene file imported. Paused');
+   publish('import-scene-file');
+ };
+ const cancel=create('button','Cancel','cancel-scene-file');cancel.type='button';
+ cancel.onclick=()=>{box.hidden=true;box.replaceChildren();checkpointStatus('Scene import cancelled.');};
+ box.append(confirm,cancel);
+}
+function importSceneFileAction(){
+ const input=document.createElement('input');input.type='file';input.accept='.json,application/json';input.hidden=true;
+ input.onchange=async()=>{
+   const file=input.files?.[0];input.remove();
+   if(!file)return;
+   const text=await file.text();
+   const preview=previewSceneFile(text);
+   if(!preview.ok){checkpointStatus(preview.error);return;}
+   checkpointStatus('Preview ready — confirm to replace the current lesson.');
+   showSceneImportPreview(preview.preview);
+ };
+ document.body.append(input);input.click();
+}
+function setupFileTools(tools){
+ const bar=create('div','','file-bar');bar.setAttribute('role','group');bar.setAttribute('aria-label','Lesson files and print');
+ const add=(label,fn,cls='')=>{const b=create('button',label,cls);b.type='button';b.onclick=fn;bar.append(b);return b;};
+ add('Save checkpoint',saveCheckpointAction,'save-checkpoint');
+ add('Restore checkpoint',restoreCheckpointAction,'restore-checkpoint');
+ add('Delete checkpoint',deleteCheckpointAction,'delete-checkpoint');
+ add('Study sheet',openStudySheet,'open-study-sheet');
+ add('Export scene file',exportSceneFileAction,'export-scene-file');
+ add('Import scene file',importSceneFileAction,'import-scene-file');
+ tools.append(bar);
+ const status=create('p','No checkpoint saved.','checkpoint-status');status.id='checkpoint-status';status.setAttribute('role','status');status.setAttribute('aria-live','polite');
+ const preview=create('div','','checkpoint-preview');preview.id='checkpoint-preview';preview.hidden=true;
+ tools.append(status,preview);
+}
+function closePredictionOverlay(){
+ document.body.classList.remove('prediction-active');
+ if(lessonHiddenState){
+   for(const el of lessonHiddenState)el.hidden=false;
+   lessonHiddenState=null;
+ }
+ const panel=$('#prediction-panel');if(panel)panel.remove();
+ const ta=$('textarea');if(ta)ta.disabled=false;
+ const send=$('#send');if(send)send.disabled=false;
+ const ask=$('#ask');if(ask)ask.disabled=false;
+ const quiz=$('#quiz');if(quiz)quiz.disabled=false;
+ predictionActive=false;activePrediction=null;
+ window.scrollTo(0,0);
+}
+function activatePredictionOverlay(){
+ if(!predictionActive){
+   interrupt();
+   const els=[$('.stage'),$('#stats'),$('.deck'),document.querySelector('main > aside'),$('#formula')];
+   lessonHiddenState=els;
+   for(const el of els)if(el)el.hidden=true;
+   document.body.classList.add('prediction-active');
+   const ta=$('textarea');if(ta)ta.disabled=true;
+   const send=$('#send');if(send)send.disabled=true;
+   const ask=$('#ask');if(ask)ask.disabled=true;
+   const quiz=$('#quiz');if(quiz)quiz.disabled=true;
+   predictionActive=true;
+ }
+ let panel=$('#prediction-panel');
+ if(!panel){
+   panel=create('section','','prediction-panel');panel.id='prediction-panel';
+   panel.setAttribute('aria-live','off');
+   const section=document.querySelector('main > section');
+   section.prepend(panel);
+ }
+ return panel;
+}
+function predictionLanguageControl(pilotOrLang,onChange){
+ const lang=typeof pilotOrLang==='string'?pilotOrLang:pilotOrLang.getState().language;
+ const s=stringsFor(lang);
+ const wrap=create('div','','prediction-language');
+ const label=document.createElement('label');label.textContent=s.languageLabel+' ';
+ const select=document.createElement('select');select.id='prediction-language';select.setAttribute('aria-label',s.languageLabel);
+ for(const code of LANGUAGES){
+   const opt=document.createElement('option');opt.value=code;opt.textContent=stringsFor(code).languageName;
+   if(code===lang)opt.selected=true;select.append(opt);
+ }
+ select.onchange=()=>onChange(select.value);
+ label.append(select);wrap.append(label);return wrap;
+}
+function renderPilotPanel(){
+ if(!pilot)pilot=createPilotPrediction({storage:sessionStorage});
+ activePrediction={kind:'pilot'};
+ const panel=activatePredictionOverlay();panel.replaceChildren();
+ const state=pilot.getState(),s=pilot.strings();
+ panel.setAttribute('aria-labelledby','prediction-heading');
+ const heading=create('h2',state.lockedChoice?s.revealTitle:s.pilotTitle);heading.id='prediction-heading';panel.append(heading);
+ panel.append(predictionLanguageControl(pilot,code=>{pilot.setLanguage(code);renderPilotPanel();}));
+ if(state.lockedChoice){
+   const selected=pilot.choices().find(c=>c.id===state.lockedChoice);
+   const conditions=create('p',s.conditions,'prediction-conditions');panel.append(conditions);
+   panel.append(create('p',`${s.yourChoice}: ${selected?.label??state.lockedChoice}`,'prediction-choice-locked'));
+   const reveal=create('p',s.revealBody,'prediction-reveal');panel.append(reveal);
+   const actions=create('div','','prediction-actions');
+   const cont=create('button',s.continue,'primary prediction-continue');cont.type='button';
+   cont.onclick=()=>{pilot.complete();closePredictionOverlay();canvas.focus({preventScroll:true});};
+   actions.append(cont);
+   const check=create('button',s.rangeCheck,'prediction-range-check');check.type='button';check.onclick=openAssessmentSetup;
+   actions.append(check);panel.append(actions);
+   const status=create('p',s.locked+'. '+s.revealBody,'prediction-status');status.id='prediction-status';
+   status.setAttribute('role','status');status.setAttribute('aria-live','polite');panel.append(status);
+   panel.dataset.state='revealed';
+   return;
+ }
+ const conditions=create('p',s.conditions,'prediction-conditions');panel.append(conditions);
+ const fieldset=document.createElement('fieldset');fieldset.className='prediction-choices';
+ const legend=document.createElement('legend');legend.textContent=s.pilotQuestion;fieldset.append(legend);
+ for(const choice of pilot.choices()){
+   const label=document.createElement('label');label.className='prediction-option';
+   const input=document.createElement('input');input.type='radio';input.name='pilot-choice';input.value=choice.id;
+   input.checked=state.selected===choice.id;
+   input.onchange=()=>{
+     if(!input.checked)return;
+     pilot.select(choice.id);
+     const status=$('#prediction-status');
+     if(status)status.textContent=`${s.selected}: ${choice.label}`;
+     const submit=$('#prediction-submit');if(submit)submit.disabled=false;
+   };
+   label.append(input,create('span',choice.label));fieldset.append(label);
+ }
+ panel.append(fieldset);
+ const actions=create('div','','prediction-actions');
+ const submit=create('button',s.submit,'primary prediction-submit');submit.id='prediction-submit';submit.type='button';
+ submit.disabled=!state.selected;
+ submit.onclick=()=>{
+   const res=pilot.submit();
+   if(res.error){$('#prediction-status').textContent=res.error;return;}
+   renderPilotPanel();
+   const headingNext=$('#prediction-heading');if(headingNext)headingNext.focus?.();
+ };
+ const exit=create('button',s.exit,'prediction-exit');exit.type='button';
+ exit.onclick=()=>{pilot.exit();closePredictionOverlay();$('#summary').textContent='Prediction exited without scoring.';canvas.focus({preventScroll:true});};
+ actions.append(submit,exit);panel.append(actions);
+ const status=create('p','','prediction-status');status.id='prediction-status';
+ status.setAttribute('role','status');status.setAttribute('aria-live','polite');panel.append(status);
+ panel.dataset.state='predict';
+}
+function openAssessmentSetup(){
+ activePrediction={kind:'assessment-setup'};
+ activatePredictionOverlay();
+ const suggested=nextAssignedVersion(sessionStorage);
+ const render=(language='en',version=suggested)=>{
+   const panel=$('#prediction-panel');panel.replaceChildren();
+   const s=stringsFor(language);
+   const heading=create('h2',s.assessmentTitle);heading.id='prediction-heading';panel.append(heading);
+   panel.append(predictionLanguageControl(language,code=>render(code,version)));
+   panel.append(create('p',s.assessmentConditions,'prediction-conditions'));
+   const fieldset=document.createElement('fieldset');fieldset.className='prediction-choices';
+   const legend=document.createElement('legend');legend.textContent=s.assessmentTitle;fieldset.append(legend);
+   for(const [id,label] of [['A',s.setA],['B',s.setB]]){
+     const lab=document.createElement('label');lab.className='prediction-option';
+     const input=document.createElement('input');input.type='radio';input.name='assessment-set';input.value=id;input.checked=version===id;
+     input.onchange=()=>{if(input.checked)render(language,id);};
+     lab.append(input,create('span',label));fieldset.append(lab);
+   }
+   panel.append(fieldset);
+   const actions=create('div','','prediction-actions');
+   const start=create('button',s.startCheck,'primary assessment-start');start.type='button';
+   start.onclick=()=>{
+     let seed=Number(sessionStorage.getItem('vashisth.prediction.seed')||0);
+     try{sessionStorage.setItem('vashisth.prediction.seed',String(seed+1));}catch{}
+     const pair=createPairAssessment({version,language,seed,storage:sessionStorage});
+     activePrediction={kind:'assessment',pair};
+     renderAssessmentPanel();
+   };
+   const cancel=create('button',s.returnLesson,'assessment-cancel');cancel.type='button';cancel.onclick=closePredictionOverlay;
+   actions.append(start,cancel);panel.append(actions);
+ };
+ render('en',suggested);
+}
+function renderAssessmentPanel(){
+ if(activePrediction?.kind!=='assessment')return;
+ const pair=activePrediction.pair,panel=activatePredictionOverlay();panel.replaceChildren();
+ const s=pair.strings();
+ const heading=create('h2',s.assessmentTitle);heading.id='prediction-heading';panel.append(heading);
+ panel.append(create('p',s.assessmentConditions,'prediction-conditions'));
+ const record=pair.record();
+ const list=create('div','','assessment-items');
+ let revealedView=pair.record().revealed?pair.record().result:null;
+ if(!revealedView){
+   for(const [idx,item] of pair.items().entries()){
+     const fieldset=document.createElement('fieldset');fieldset.className='assessment-item';
+     const legend=document.createElement('legend');legend.textContent=`${s['item'+(idx+1)]}: ${item.prompt}`;fieldset.append(legend);
+     for(const choice of item.choices){
+       const label=document.createElement('label');label.className='prediction-option';
+       const input=document.createElement('input');input.type='radio';input.name=`assess-${item.id}`;input.value=choice.id;
+       input.checked=item.response===choice.id;input.disabled=item.locked;
+       input.onchange=()=>{
+         if(!input.checked)return;
+         pair.choose(item.id,choice.id);
+         const status=$('#prediction-status');
+         if(status)status.textContent=s.itemLocked(idx+1);
+         renderAssessmentPanel();
+       };
+       label.append(input,create('span',choice.label));fieldset.append(label);
+     }
+     list.append(fieldset);
+   }
+   panel.append(list);
+   const statusText=pair.bothLocked()?s.bothLocked:'';
+   const status=create('p',statusText,'prediction-status');status.id='prediction-status';
+   status.setAttribute('role','status');status.setAttribute('aria-live','polite');panel.append(status);
+   const actions=create('div','','prediction-actions');
+   const reveal=create('button',s.revealBoth,'primary assessment-reveal');reveal.type='button';reveal.disabled=!pair.bothLocked();
+   reveal.onclick=()=>{
+     const res=pair.reveal();
+     if(res.error){$('#prediction-status').textContent=res.error;return;}
+     renderAssessmentPanel();
+   };
+   const exit=create('button',s.returnLesson,'assessment-exit');exit.type='button';exit.onclick=closePredictionOverlay;
+   actions.append(reveal,exit);panel.append(actions);
+   return;
+ }
+ const result=pair.record().result;
+ const resultWrap=create('div','','assessment-results');resultWrap.id='assessment-results';
+ for(const row of result.items){
+   const block=create('div','','assessment-result');
+   const pairInfo=row.winner==='equal'
+     ?s.tieFeedback(row.angles[0],row.angles[1],row.rA)
+     :s.unequalFeedback(row.angles[0],row.angles[1],row.winner==='a'?row.angles[0]:row.angles[1],row.winner==='a'?row.rA:row.rB);
+   const label=row.id.startsWith('A1')||row.id==='B1'?s.item1:s.item2;
+   block.append(create('h3',label));
+   block.append(create('p',pairInfo));
+   block.append(create('p',`${s.yourChoice}: ${row.responseLabel} · ${row.correct?s.youWereRight:s.youWereWrong}`));
+   resultWrap.append(block);
+ }
+ panel.append(resultWrap);
+ const score=create('p',s.resultScore(result.correctCount),'assessment-score');panel.append(score);
+ const status=create('p',s.resultScore(result.correctCount),'prediction-status');status.id='prediction-status';
+ status.setAttribute('role','status');status.setAttribute('aria-live','polite');panel.append(status);
+ const actions=create('div','','prediction-actions');
+ const back=create('button',s.returnLesson,'primary assessment-return');back.type='button';
+ back.onclick=()=>{closePredictionOverlay();canvas.focus({preventScroll:true});};
+ actions.append(back);
+ const follow=create('button',s.followUp,'assessment-follow-up');follow.type='button';
+ follow.onclick=()=>{
+   const next=pair.followUpVersion();
+   const seed=Number(sessionStorage.getItem('vashisth.prediction.seed')||0);
+   try{sessionStorage.setItem('vashisth.prediction.seed',String(seed+1));}catch{}
+   const nextPair=createPairAssessment({version:next,language:pair.strings().languageName==='हिंदी'?'hi':pair.strings().languageName==='Hinglish'?'hinglish':'en',seed,storage:sessionStorage});
+   activePrediction={kind:'assessment',pair:nextPair};
+   renderAssessmentPanel();
+ };
+ actions.append(follow);panel.append(actions);
+}
+function maybeOpenPilotPrediction(){
+ if(scene.id!=='flight'||predictionActive)return;
+ if(!pilot)pilot=createPilotPrediction({storage:sessionStorage});
+ if(pilot.shouldShow())renderPilotPanel();
 }
 function tab(quiz){
  $('#exercise').hidden=!quiz;$('#chat').hidden=quiz;
@@ -789,8 +1134,10 @@ function configure(lesson,snapshot){
  });
  $('#ideas').replaceChildren(...prompts);
  draw();
+ maybeOpenPilotPrediction();
 }
 function load(lesson,event='open'){
+ if(predictionActive||activePrediction)closePredictionOverlay();
  discardUndo();interrupt();pairs=[];thread.replaceChildren();input.value='';$('#speed').value='1';
  activeAttempt=null;pendingClarify=null;practiceHintStage=0;composedFrame=null;syncedFlight=false;
  activeSelection=null;pinnedBaseline=null;markedPoint=null;compareSignature='';markSignature='';selectionSignature='';
@@ -801,7 +1148,16 @@ function load(lesson,event='open'){
 function syncedReadoutRemove(){
  const readout=$('#synced-readout');if(readout)readout.remove();
 }
-$('#reset').onclick=()=>load(scene,'reset');
+$('#reset').onclick=()=>{
+ if(predictionActive){
+   if(activePrediction?.kind==='assessment')renderAssessmentPanel();
+   else if(activePrediction?.kind==='assessment-setup')openAssessmentSetup();
+   else renderPilotPanel();
+   // A reset during prediction/assessment never clears a locked first response.
+   return;
+ }
+ load(scene,'reset');
+};
 $('#focus').onclick=()=>{
  const mode=document.body.classList.toggle('focus');
  $('#focus').setAttribute('aria-pressed',mode);
@@ -960,7 +1316,14 @@ $('form').onsubmit=e=>{
  if(!question.trim())return;
  input.value='';ask(question);
 };
-fetch('/status').then(r=>r.json()).then(({connected})=>{if(!connected)$('#status').textContent='Tutor offline'}).catch(()=>$('#status').textContent='Disconnected');
+fetch('/status').then(r=>r.json()).then(status=>{
+ const states=status.states||{};
+ const textState=states.text?.state??(status.connected?'configured':'unavailable');
+ const label=v=>v==='configured'?'ready':v==='failed'?'failed':'unavailable';
+ if(!status.connected&&textState!=='configured')$('#status').textContent='Tutor offline';
+ else $('#status').textContent=`Text ${label(textState)} · Transcription ${label(states.transcription?.state??'unavailable')} · Narration ${label(states.narration?.state??'unavailable')}`;
+ $('#status').dataset.textState=textState;
+}).catch(()=>$('#status').textContent='Disconnected');
 window.onhashchange=()=>{
  if(dialog.open)dialog.close();
  load(lookup(location.hash.slice(1))||lessons[0]);
